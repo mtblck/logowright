@@ -52,6 +52,7 @@ Install: host `logo.png`, set `templates.email.logoUrl`, export again, open `sig
 - **Layouts** Title, Section, Content, Two columns, Statement, Closing. Six layouts cover almost every talk; more become a choice nobody makes.
 - **Colour** Title, section and closing slides on the brand colour; content slides on paper so charts and screenshots sit on a calm ground. The accent marks one thing per slide at most.
 - **Logo** The full lockup on the title and closing slides; on content slides only the small mark in one corner (about 0.4 in), or nothing. Never a large logo on every slide.
+- **Fit** Text never runs into what sits under it. The export shrinks any sample that overflows its box a point at a time, to 60 % of its size and never under 18 pt, then cuts it at a word with an ellipsis (it says so as it runs), and the `.pptx` placeholders are set to shrink on overflow, so long text typed in later fits too.
 - **File** An editable `.pptx` with each layout as a slide master and real placeholders, so new slides keep the design. It opens in PowerPoint, Keynote and Google Slides. Fonts are referenced by name: Google Slides has every Google Font; PowerPoint and Keynote need the font installed, or they substitute.
 
 ## Social

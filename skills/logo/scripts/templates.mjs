@@ -23,6 +23,8 @@ import { CACHE } from './brand.mjs'
 import { contrast } from './guide.mjs'
 
 const PPTXGEN = 'pptxgenjs@4.0.1'
+const JSZIP = 'jszip@3.10.2'
+const FIT_LEAST = 0.6 // slide samples shrink to no less than this share of their size (and 18 pt)
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 const dataUri = (svgText) => 'data:image/svg+xml;base64,' + Buffer.from(svgText).toString('base64')
 
@@ -223,37 +225,6 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
       ].filter(Boolean), sample: { title: site || 'Thank you' } },
     ].map((l) => ({ ...l, items: l.items.filter(Boolean) }))
 
-    // .pptx
-    const PptxGenJS = await need(PPTXGEN, 'pptxgenjs', 'pptx')
-    const pptx = new PptxGenJS()
-    pptx.layout = 'LAYOUT_WIDE'
-    pptx.title = `${cfg.name} slides`
-    pptx.theme = { headFontFace: disp.family, bodyFontFace: body.family }
-    for (const l of layouts) {
-      const objects = l.items.map((it) =>
-        it.img ? { image: { x: it.x, y: it.y, w: it.img.w, h: it.img.h, path: it.img.path } }
-          : it.rect ? { rect: { x: it.x, y: it.y, w: it.w, h: it.h, fill: { color: hex(it.rect) }, line: { type: 'none' } } }
-            : it.ph ? { placeholder: { options: { name: it.ph, type: it.type, x: it.x, y: it.y, w: it.w, h: it.h, fontFace: it.font.family, fontSize: it.size, color: hex(it.color), bold: !!it.bold, valign: 'top', align: it.align || 'left', margin: 0, lineSpacingMultiple: 1.05 }, text: '' } }
-              : { text: { text: it.text, options: { x: it.x, y: it.y, w: it.w, h: it.h, fontFace: it.font.family, fontSize: it.size, color: hex(it.color), margin: 0 } } })
-      pptx.defineSlideMaster({
-        title: l.name,
-        background: { color: hex(l.bg) },
-        objects,
-        ...(l.slideNumber ? { slideNumber: { x: W - M - 1, y: H - 0.6, w: 1, h: 0.3, fontFace: body.family, fontSize: 11, color: hex(ink), align: 'right' } } : {}),
-      })
-      const s = pptx.addSlide({ masterName: l.name })
-      for (const it of l.items.filter((i) => i.ph)) {
-        const v = l.sample[it.ph]
-        if (v == null) continue
-        if (Array.isArray(v)) s.addText(v.map((x, i) => ({ text: x, options: { bullet: it.bullets && !(l.name === 'TWO_COLUMN' && i === 0) ? { indent: 22 } : false, bold: l.name === 'TWO_COLUMN' && i === 0, breakLine: true, paraSpaceAfter: 10 } })), { placeholder: it.ph })
-        else s.addText(v, { placeholder: it.ph })
-      }
-    }
-    const slug = String(cfg.name || 'brand').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand'
-    const pptxFile = join(d, `${slug}-slides.pptx`)
-    await pptx.writeFile({ fileName: pptxFile })
-    written.push(pptxFile)
-
     // HTML previews of the same spec → slides.pdf and slide-N.png
     const PX = 144, pt = PX / 72
     const el = (it, l) => {
@@ -262,9 +233,10 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
       if (it.rect) return `<div style="${box};width:${it.w * PX}px;height:${it.h * PX}px;background:${it.rect}"></div>`
       const v = it.ph ? l.sample[it.ph] : it.text
       if (v == null) return ''
+      const fit = it.ph ? ` data-fit="${l.name} ${it.ph} ${it.size}"` : ''
       const style = `${box};width:${it.w * PX}px;height:${it.h * PX}px;font:${it.bold ? disp.weight || 700 : it.font.weight || 400} ${it.size * pt}px/1.12 '${it.font.family}',sans-serif;color:${it.color};text-align:${it.align || 'left'};${it.type === 'title' ? 'letter-spacing:-.01em;' : ''}margin:0`
-      if (!Array.isArray(v)) return `<div style="${style}">${esc(v)}</div>`
-      return `<div style="${style}">${v.map((x, i) => l.name === 'TWO_COLUMN' && i === 0 ? `<p style="margin:0 0 ${10 * pt}px;font-weight:700">${esc(x)}</p>` : `<p style="margin:0 0 ${10 * pt}px;padding-left:${22 * pt}px;text-indent:-${22 * pt}px;line-height:1.2">•&nbsp;&nbsp;${esc(x)}</p>`).join('')}</div>`
+      if (!Array.isArray(v)) return `<div${fit} style="${style}">${esc(v)}</div>`
+      return `<div${fit} style="${style}">${v.map((x, i) => l.name === 'TWO_COLUMN' && i === 0 ? `<p style="margin:0 0 ${10 * pt}px;font-weight:700">${esc(x)}</p>` : `<p style="margin:0 0 ${10 * pt}px;padding-left:${22 * pt}px;text-indent:-${22 * pt}px;line-height:1.2">•&nbsp;&nbsp;${esc(x)}</p>`).join('')}</div>`
     }
     const slideHtml = layouts.map((l, i) => `<section class="s" style="background:${l.bg}">${l.items.map((it) => el(it, l)).join('')}${l.slideNumber ? `<div style="position:absolute;right:${M * PX}px;top:${(H - 0.6) * PX}px;font:400 ${11 * pt}px '${body.family}',sans-serif;color:${ink}">${i + 1}</div>` : ''}</section>`).join('')
     const html = `<!doctype html><html><head><meta charset="utf-8">${gf}<style>
@@ -274,6 +246,41 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
     const page = await b.newPage({ viewport: { width: Math.round(W * PX), height: H * PX }, deviceScaleFactor: 1 })
     await page.setContent(html, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
+    // Sample text that overflows its box (a long tagline or quote) runs into
+    // whatever sits under it, so shrink it a point at a time, to no less than
+    // FIT_LEAST of its size, and past that cut it at a word with an ellipsis.
+    // The .pptx gets the same size and words; its placeholders also shrink on
+    // overflow in PowerPoint, for text the person types in later.
+    const fitted = {}
+    for (const f of await page.evaluate(({ pt, least }) => {
+      const over = (e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1
+      const out = []
+      for (const e of document.querySelectorAll('[data-fit]')) {
+        const [layout, ph, base] = e.dataset.fit.split(' ')
+        if (!over(e)) continue
+        let size = Number(base)
+        const floor = Math.max(Math.ceil(size * least), Math.min(size, 18)) // body text never under 18 pt
+        const scale = (n) => {
+          e.style.fontSize = `${n * pt}px`
+          for (const p of e.querySelectorAll('p')) p.style.marginBottom = `${(10 * pt * n) / Number(base)}px`
+        }
+        while (over(e) && size > floor) scale(--size)
+        let text = null
+        if (over(e) && !e.querySelector('p')) {
+          const words = e.textContent.split(/\s+/)
+          while (over(e) && words.length > 1) {
+            words.pop()
+            e.textContent = `${words.join(' ').replace(/[\s,;:.!?—–-]+$/, '')}…`
+          }
+          text = e.textContent
+        }
+        out.push({ layout, ph, size, text })
+      }
+      return out
+    }, { pt, least: FIT_LEAST })) {
+      ;(fitted[f.layout] ??= {})[f.ph] = { size: f.size, ...(f.text ? { text: f.text } : {}) }
+      console.log(`  slides: ${f.layout.toLowerCase()} ${f.ph} sample set at ${f.size} pt${f.text ? ' and shortened' : ''} to fit its box`)
+    }
     previews.slides = []
     for (const [i, s] of (await page.locator('.s').all()).entries()) {
       const f = join(d, `slide-${i + 1}.png`)
@@ -286,6 +293,49 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
     await page.pdf({ path: join(d, 'slides.pdf'), preferCSSPageSize: true, printBackground: true, scale: 96 / PX })
     written.push(join(d, 'slides.pdf'))
     await page.close()
+
+    // .pptx
+    const PptxGenJS = await need(PPTXGEN, 'pptxgenjs', 'pptx')
+    const pptx = new PptxGenJS()
+    pptx.layout = 'LAYOUT_WIDE'
+    pptx.title = `${cfg.name} slides`
+    pptx.theme = { headFontFace: disp.family, bodyFontFace: body.family }
+    for (const l of layouts) {
+      const objects = l.items.map((it) =>
+        it.img ? { image: { x: it.x, y: it.y, w: it.img.w, h: it.img.h, path: it.img.path } }
+          : it.rect ? { rect: { x: it.x, y: it.y, w: it.w, h: it.h, fill: { color: hex(it.rect) }, line: { type: 'none' } } }
+            : it.ph ? { placeholder: { options: { name: it.ph, type: it.type, x: it.x, y: it.y, w: it.w, h: it.h, fontFace: it.font.family, fontSize: it.size, color: hex(it.color), bold: !!it.bold, valign: 'top', align: it.align || 'left', margin: 0, lineSpacingMultiple: 1.05, fit: 'shrink' }, text: '' } }
+              : { text: { text: it.text, options: { x: it.x, y: it.y, w: it.w, h: it.h, fontFace: it.font.family, fontSize: it.size, color: hex(it.color), margin: 0 } } })
+      pptx.defineSlideMaster({
+        title: l.name,
+        background: { color: hex(l.bg) },
+        objects,
+        ...(l.slideNumber ? { slideNumber: { x: W - M - 1, y: H - 0.6, w: 1, h: 0.3, fontFace: body.family, fontSize: 11, color: hex(ink), align: 'right' } } : {}),
+      })
+      const s = pptx.addSlide({ masterName: l.name })
+      for (const it of l.items.filter((i) => i.ph)) {
+        const v = fitted[l.name]?.[it.ph]?.text ?? l.sample[it.ph]
+        if (v == null) continue
+        const size = fitted[l.name]?.[it.ph]?.size
+        if (Array.isArray(v)) s.addText(v.map((x, i) => ({ text: x, options: { bullet: it.bullets && !(l.name === 'TWO_COLUMN' && i === 0) ? { indent: 22 } : false, bold: l.name === 'TWO_COLUMN' && i === 0, breakLine: true, paraSpaceAfter: size ? Math.round((10 * size) / it.size) : 10, ...(size ? { fontSize: size } : {}) } })), { placeholder: it.ph })
+        // A size goes on the run: pptxgenjs lays the placeholder's own options over the call's.
+        else s.addText(size ? [{ text: v, options: { fontSize: size } }] : v, { placeholder: it.ph })
+      }
+    }
+    const slug = String(cfg.name || 'brand').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand'
+    const pptxFile = join(d, `${slug}-slides.pptx`)
+    // pptxgenjs leaves the layouts' placeholders without autofit, so text typed
+    // into a new slide would run past its box: mark them shrink on overflow.
+    const JSZip = await need(JSZIP, 'jszip', 'pptx')
+    const zip = await JSZip.loadAsync(await pptx.write({ outputType: 'nodebuffer' }))
+    for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(n))) {
+      const xml = await zip.file(name).async('string')
+      zip.file(name, xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, (sp) => /type="(title|body)"/.test(sp) && !sp.includes('Autofit')
+        ? sp.replace(/<a:bodyPr\b([^>]*?)\s*(\/?)>/, (_, attrs, closed) => `<a:bodyPr${attrs}><a:normAutofit/>${closed ? '</a:bodyPr>' : ''}`)
+        : sp))
+    }
+    writeFileSync(pptxFile, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+    written.push(pptxFile)
     rmSync(tmp, { recursive: true, force: true })
   }
 
