@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1 (2026-12-04)
+
+- Slide text no longer runs into what sits under it. A sample that overflows
+  its box (a long `about` sentence on the statement slide, a long tagline on
+  the title slide) is shrunk a point at a time to as little as 60 % of its
+  size (never under 18 pt), then cut at a word with an ellipsis, in the
+  previews and the `.pptx` alike, and the export says which ones it changed.
+  The `.pptx` layouts' title and body placeholders now shrink on overflow, so
+  text typed into a new slide fits too.
+
 ## 2.1.0 (2026-11-28)
 
 - The icons export now covers native apps. `icons/ios/` has a drop-in Xcode
