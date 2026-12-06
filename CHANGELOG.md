@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2026-12-06)
+
+- The social export adds `social/github-preview.png`, the link-preview card
+  redrawn at 1280 × 640 for a GitHub repo's social preview (Settings >
+  General > Social preview). The kit's README says where to upload it.
+
 ## 2.1.1 (2026-12-04)
 
 - Slide text no longer runs into what sits under it. A sample that overflows

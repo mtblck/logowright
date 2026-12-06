@@ -62,6 +62,7 @@ The Ko-fi page cover isn't a template any more: it is the portfolio cover (`port
 | Image | Size | Keep clear |
 | --- | --- | --- |
 | Link preview (Open Graph) | 1200 × 630 | outer 5 %: some sites crop to 1.91:1 or square |
+| GitHub social preview | 1280 × 640 | outer 40 px, which GitHub asks to keep clear; under 1 MB |
 | Square post (Instagram, Ko-fi, LinkedIn, Bluesky) | 1080 × 1080 | — |
 | Portrait post (Instagram) | 1080 × 1350 | grid crops to 4:5 or square: keep text central |
 | Story / Reel | 1080 × 1920 | top 250 px and bottom 300 px sit under the app's controls |

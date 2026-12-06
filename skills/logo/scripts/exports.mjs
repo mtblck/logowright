@@ -20,7 +20,7 @@ export const EXPORTS = [
   { id: 'icons', label: 'Icons', what: 'favicons, app and PWA icons, site.webmanifest and head.html', paths: ['icons'] },
   { id: 'guidelines', label: 'Brand guidelines', what: 'printable US Letter PDF (plus HTML and a PNG per page)', paths: ['brand-guidelines.html', 'brand-guidelines.pdf', /^brand-guidelines-\d+\.png$/] },
   { id: 'palette', label: 'Website palette', what: 'OKLCH scales and light and dark roles as CSS, Tailwind v4 and design tokens, with a contrast report', paths: ['web'] },
-  { id: 'social', label: 'Social images', what: 'a 1200 × 630 link preview and an 800 × 800 avatar', paths: ['social'] },
+  { id: 'social', label: 'Social images', what: 'a 1200 × 630 link preview, a 1280 × 640 GitHub social preview and an 800 × 800 avatar', paths: ['social'] },
   { id: 'email', label: 'Email signature', what: 'HTML and text signature with a hosted-logo PNG', paths: ['templates/email'], template: true },
   { id: 'card', label: 'Business card', what: 'print PDF with bleed, front and back', paths: ['templates/business-card'], template: true },
   { id: 'slides', label: 'Slide template', what: 'an editable .pptx with a master per layout, plus PDF', paths: ['templates/slides'], template: true },

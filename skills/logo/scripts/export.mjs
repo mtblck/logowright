@@ -14,7 +14,7 @@
  *            android/ (mipmap densities, adaptive and themed layers, Play Store icon)  (appicons.mjs)
  *   check.html + check.png              small-size, dark, one-colour and icon-mask tests
  *   brand-guidelines.html / .pdf / -N.png  printable US Letter brand guidelines (guide.mjs)
- *   social/  og-image.png (1200 × 630 link preview) and avatar.png (800 × 800)   (package.mjs)
+ *   social/  og-image.png (1200 × 630 link preview), github-preview.png (1280 × 640) and avatar.png (800 × 800)   (package.mjs)
  *   templates/  email signature, business card, slides (.pptx + PDF) and social posts (templates.mjs)
  *   web/     the website palette: palette.css, palette.tailwind.css, tokens.json, palette.html/.png (palette.mjs)
  *   portfolio/  cover.webp (2400 × 800), cover-mobile.webp (1000 × 800), the same as .png and .svg,
