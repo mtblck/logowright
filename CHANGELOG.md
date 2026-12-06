@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.1 (2026-12-06)
+
+- `render.mjs --sheet` declares UTF-8, so a `·` in `--title` no longer shows as `Â·`.
+- Brand guidelines, page 2: the minimum-size row leaves less space between its
+  wrapped rows, and the one-colour panels can shrink below their contents' width
+  so they never push past the page.
+
 ## 2.2.0 (2026-12-06)
 
 - The social export adds `social/github-preview.png`, the link-preview card
