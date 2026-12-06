@@ -51,7 +51,7 @@ One file describes a brand; `scripts/export.mjs` turns it into every deliverable
 | `icon.themeColor` | Browser and manifest theme colour; defaults to the tile colour. |
 | `clearSpace` | Clear space as a share of the mark's height (default 0.25). |
 | `pngWidths` | Widths for logo PNGs. One-colour versions get one 1024 px PNG each. |
-| `social.background` | Background of `social/og-image.png` (default the paper colour). It shows the horizontal lockup (or the next logo that exists), the tagline in the display face, and an accent bar along the bottom. |
+| `social.background` | Background of `social/og-image.png` and `social/github-preview.png` (default the paper colour). It shows the horizontal lockup (or the next logo that exists), the tagline in the display face, and an accent bar along the bottom. |
 | `social.avatarBackground`, `social.avatarScale` | Background and art size of `social/avatar.png`. Default the icon tile and `icon.maskableScale` (or 0.6), so the art survives the circle crop most sites apply. |
 | `website` | The site, without `https://`, for the email signature, business card, closing slide and posts. |
 | `contact` | `{ name, role, email, phone }` for the email signature and business card. Defaults are placeholders ("Your Name", "Role", `you@<website>`). |
