@@ -1,6 +1,6 @@
 ---
 name: icons
-description: Make favicons, app icons and PWA icons (favicon.ico and .svg, apple-touch-icon, maskable Android icons, a 1024 px App Store icon, webmanifest and the head tags) from an existing logo or mark, or draw a small set of matching UI icons as SVG. Use when a site or app needs its icons, or its icons look blurry, cropped or wrong in dark mode.
+description: Make favicons, app icons and PWA icons (favicon.ico and .svg, apple-touch-icon, maskable icons, an Xcode AppIcon set, Android launcher mipmaps with adaptive layers, store icons, webmanifest and the head tags) from an existing logo or mark, or draw a small set of matching UI icons as SVG. Use when a site or app needs its icons, or its icons look blurry, cropped or wrong in dark mode.
 ---
 
 # icons
@@ -13,13 +13,13 @@ The scripts live in the `logo` skill: `../logo/scripts/` from this skill's folde
 
 1. **Find the mark.** Look for the project's logo SVG (`public/`, `src/assets/`, `static/`, the README's image, an existing `favicon.svg`). Prefer the symbol on its own to the full lockup, since a wordmark is unreadable at 16 px. If there's only a PNG or no logo at all, say so. Then either redraw the mark as SVG with `../logo/scripts/brand.mjs` (keep it faithful: same shapes and colours, cleaner geometry) or offer the `logo` skill.
 2. **Make it icon-ready.** The SVG needs a `viewBox` trimmed to the art. If the mark has detail finer than about 1/32 of its size, or disappears on a dark tab, draw a separate `favicon.svg`: bolder, simpler, often the mark on a rounded tile in the brand colour.
-3. **Write a small brand.json** next to it (see `../logo/references/brand-json.md`):
+3. **Write a small brand.json** in the project's `brand/` folder, creating it if there isn't one (see `../logo/references/brand-json.md`). The export writes the brand's own `LICENSE` and `TRADEMARKS.md` there, which keep the icons out of the code license; the logo skill's "Where the work lives" says why, and what to add to the root README:
    ```json
    { "name": "Inlay", "icon": { "file": "mark.svg", "background": "#1d1d1f", "favicon": "favicon.svg" } }
    ```
    `background` is the tile colour for app icons. Use the brand's primary colour or its dark, with a mark that contrasts with it.
 4. **Export.** Run `node ../logo/scripts/export.mjs brand.json --only icons`, then read `dist/check.png`. It shows the favicon in light and dark tabs, the icon on a home screen and under Android's circle mask. Fix what fails and run it again.
-5. **Install** in a repo: copy `dist/icons/*` (except `head.html`) to the public root, paste `head.html` into the document head (or the framework's equivalent: Next.js `app/` takes `icon.svg`, `apple-icon.png` and `manifest`; Vite and Astro use `public/` plus the tags), and remove old icon files and tags so the two sets don't fight. Open a PR. Elsewhere, deliver the `icons/` folder and the snippet.
+5. **Install** in a repo: copy the files at the top of `dist/icons/` (not `head.html` or the `ios/` and `android/` folders) to the public root, paste `head.html` into the document head (or the framework's equivalent: Next.js `app/` takes `icon.svg`, `apple-icon.png` and `manifest`; Vite and Astro use `public/` plus the tags), and remove old icon files and tags so the two sets don't fight. Open a PR. For a native app, drag `dist/icons/ios/AppIcon.appiconset` into the Xcode project's Assets (replacing the old AppIcon) and copy `dist/icons/android/res/` over `app/src/main/res/`. Elsewhere, deliver the `icons/` folder and the snippet.
 
 ## Small UI icons for a brand
 
@@ -34,5 +34,6 @@ For a handful of interface icons that should match the logo (feature bullets, em
 
 - The favicon reads at 16 px in both a light and a dark tab, and isn't a squashed wordmark.
 - `apple-touch-icon.png` and `app-icon-1024.png` are opaque squares; the mark sits optically centred, filling about 60–65 %.
-- The maskable icon's art sits fully inside the circle crop on `check.png`.
+- The maskable icon's art sits fully inside the circle crop on `check.png`; the same scale sets Android's adaptive foreground.
+- Native apps get `icons/ios/` and `icons/android/`; nothing there has a transparent corner except the iOS dark and tinted variants and Android's foreground and monochrome layers, which are meant to.
 - `site.webmanifest` has the right `name`, `short_name` and `theme_color`, and the old icon tags are gone.

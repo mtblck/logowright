@@ -1,11 +1,162 @@
 # Changelog
 
-## 1.5.1 (2026-11-11)
+## 2.2.1 (2026-12-06)
 
-- Guidelines page 2 no longer runs off the right edge when the kit has four
-  logos (mark, horizontal, stacked and wordmark): the two columns can't grow
-  past half the page, the minimum-size row wraps and the one-colour panels shrink.
 - `render.mjs --sheet` declares UTF-8, so a `·` in `--title` no longer shows as `Â·`.
+- Brand guidelines, page 2: the minimum-size row leaves less space between its
+  wrapped rows, and the one-colour panels can shrink below their contents' width
+  so they never push past the page.
+
+## 2.2.0 (2026-12-06)
+
+- The social export adds `social/github-preview.png`, the link-preview card
+  redrawn at 1280 × 640 for a GitHub repo's social preview (Settings >
+  General > Social preview). The kit's README says where to upload it.
+
+## 2.1.1 (2026-12-04)
+
+- Slide text no longer runs into what sits under it. A sample that overflows
+  its box (a long `about` sentence on the statement slide, a long tagline on
+  the title slide) is shrunk a point at a time to as little as 60 % of its
+  size (never under 18 pt), then cut at a word with an ellipsis, in the
+  previews and the `.pptx` alike, and the export says which ones it changed.
+  The `.pptx` layouts' title and body placeholders now shrink on overflow, so
+  text typed into a new slide fits too.
+
+## 2.1.0 (2026-11-28)
+
+- The icons export now covers native apps. `icons/ios/` has a drop-in Xcode
+  `AppIcon.appiconset` (the 1024 icon with its dark and tinted versions and
+  `Contents.json`) and `ios/sizes/`, every legacy size from 20 pt to 83.5 pt
+  at each scale plus the 1024 marketing icon, all opaque with no alpha.
+  `icons/android/res/` has `ic_launcher` and `ic_launcher_round` for every
+  density (48 to 192), the adaptive foreground and themed monochrome layers
+  (108 to 432) with their `mipmap-anydpi-v26` XML and the background colour,
+  and `icons/android/play-store-512.png`. New in `scripts/appicons.mjs`.
+- `icon-maskable-192.png` joins the 512 one in the web manifest.
+- The portfolio covers ship in every format: `cover.png` and
+  `cover-mobile.png` (lossless, full size) and their `.svg` sources sit beside
+  the WebP files in `portfolio/`.
+
+## 2.0.0 (2026-11-28)
+
+- brand-kit is now **Logowright**. The plugin and its marketplace are named
+  `logowright`, so it installs as `logowright@logowright` (or
+  `logowright@mtblck` from mtblck/claude-marketplace); uninstall
+  `brand-kit@brand-kit` and install the new name. The repo moves to
+  mtblck/logowright (GitHub redirects the old address) and the page to
+  mattblack.space/skills/logowright/. The skills, `brand.json` and every
+  output are unchanged; the cache folder keeps its name (`~/.cache/brand-kit`,
+  `$BRAND_KIT_CACHE`) so fonts and libraries already fetched are reused, and
+  the kit's zip is still `<name>-brand-kit.zip`.
+
+## 1.10.0 (2026-11-28)
+
+- `TRADEMARKS.md` no longer says the code is open source when it isn't. It
+  names the license it finds ("The code in this project is open source under
+  the MIT license; the brand is not"). A repo with no license file, a
+  proprietary LICENSE, package.json's `"license": "UNLICENSED"`, or
+  `legal.codeLicense: "proprietary"` (or `false`) gets "The code in this
+  project is not open source, and the brand has its own license". With no repo,
+  or a license file it doesn't recognise, it says nothing about the code (an
+  unrecognised LICENSE used to count as open source). The brand `LICENSE`
+  says "any license that covers the code" unless it can name one.
+- When `brand/LICENSE` and `brand/TRADEMARKS.md` already exist, the export
+  copies them instead of making them again, so an owner's edits reach `dist/`
+  and the zip. The export warns when an existing `TRADEMARKS.md` still says the
+  code is open source and it isn't.
+- `scripts/legal.test.mjs` (`node --test skills/logo/scripts/legal.test.mjs`)
+  covers a repo with no LICENSE, MIT, proprietary, unknown, the setting and an
+  owner's edits.
+- Logowright's own `brand/TRADEMARKS.md` names the MIT license.
+
+## 1.9.0 (2026-11-28)
+
+- Object letters, a new structure for concepts: a letter of the name built
+  from objects in the brand's world, with one main object carrying the
+  outline, one accent symbol, and lines from the object's own parts finishing
+  the letter. `references/object-letters.md` has the recipe and rules, and
+  step 3 can give it a row of the round 1 grid when the name points to a
+  world. Pictorial wordmarks (a letter replaced by an object) follow the same
+  recipe, now with its own section and rules.
+- Emblems and badges (`references/emblems.md`): shapes, the anatomy of a
+  seal, and the inner mark every emblem needs. `geometry.mjs` gains
+  `arcText()`, which sets a line of type round a circle (top clockwise, bottom
+  upright and left to right).
+- Negative-space marks (`references/negative-space.md`): one shape that reads
+  two ways, four ways to make one, and checking both readings at 32 px.
+- Responsive logos (`references/responsive.md`): the ladder from the full
+  logo to the favicon, each step redrawn rather than shrunk, and flexible
+  systems.
+- `examples/pinewood/`: one made-up outdoor shop as an emblem, a
+  negative-space mark, a pictorial wordmark and a responsive ladder
+  (`docs/pinewood.png`).
+- The plugin's own brand kit, under the name Logowright, in `brand/`: a
+  drafting compass seen from its top whose arms make a W, with the north star
+  in front. It's the worked example for object letters. The name and logo
+  are all rights reserved (`brand/LICENSE`), `brand/TRADEMARKS.md` claims
+  them as trademarks of mtblck, and the root LICENSE and README say `brand/`
+  is not covered by MIT.
+
+## 1.8.1 (2026-11-28)
+
+- Brand guidelines, page 2: with four logos (mark, horizontal, stacked and
+  wordmark) the minimum-size row and the one-colour panels ran off the right
+  edge of the page. The minimum sizes now wrap onto a second row and the two
+  columns can't grow past half the page.
+
+## 1.8.0 (2026-11-28)
+
+- Portfolio art, a new export (menu item 9, `portfolio`): the pictures a
+  case-study page and Ko-fi show for the project, in `portfolio/`.
+  `cover.webp` is 2400 × 800 (shown 1200 × 400 across the top of the sheet
+  from 640 px wide up, and the Ko-fi cover), `cover-mobile.webp` is the same
+  scene re-framed at 1000 × 800 for phones, both WebP encoded at the best
+  quality under 250 KB and 150 KB. `icon.png` is 512 × 512 with square
+  corners, full bleed, from the app-icon art. `alt.txt` holds one sentence
+  describing the scene. The covers are drawn for each project (one verb, one
+  picture, the product's colours, one viewpoint, its own background, no
+  words), with the subject in the middle 60 % and the outer 40 px quiet; new
+  `references/portfolio.md` has the rules and a new workflow step draws them.
+  `preview.png` shows all three on a light and a dark page and the guides at
+  real size, and the export warns about a wrong shape, `<text>`, an embedded
+  image, a busy edge, an over-budget file, and missing or long alt text.
+  `node scripts/portfolio.mjs brand.json` remakes only this folder.
+  `brand.json` gets a `portfolio` field. Harbor's example has covers.
+- The social post templates no longer include a Ko-fi cover with a logo and
+  headline: the portfolio cover replaces it. The guidelines' social section
+  shows the portfolio cover beside the X header when both are made.
+
+## 1.7.0 (2026-11-24)
+
+- Pick the exports. The skill asks which parts of the kit to make, with the
+  direction questions, and makes all of them unless the user picks fewer:
+  icons, brand guidelines, website palette, social images, email signature,
+  business card, slide template and social post templates. The logo files
+  (SVG, PNG, PDF), `check.png`, the kit's README, the brand's `LICENSE` and
+  `TRADEMARKS.md`, and the zip are always made. New `scripts/exports.mjs`
+  prints the menu and turns an answer ("1, 3, slides") into the new
+  `brand.json` field `exports` (`"all"` or a list of ids); `export.mjs
+  --exports` overrides it for one run. A part dropped from the list is removed
+  from the export folder, so the zip holds only what was chosen. The
+  guidelines show pages and sections only for what was made and number them to
+  match; without icons, `check.png` leaves out the tab and home-screen tests.
+  `"templates": false` and `"palette": false` still work.
+
+## 1.6.0 (2026-11-24)
+
+- Brand files get their own license, as a requirement. Everything made for a
+  project goes in a `brand/` folder (source, rounds and export). `export.mjs`
+  writes a `LICENSE` (all rights reserved: the name, logos and brand material
+  are excluded from the project's code license) and a short `TRADEMARKS.md`
+  usage policy (allowed: referring, "works with", linking with the unmodified
+  logo, unchanged copies in forks; not allowed: forks or products under the
+  name, changed logos, implied endorsement) into the kit and its zip, and at
+  the top of `brand/` when they're missing. `scripts/legal.mjs` reads the code
+  license from the repo's LICENSE and warns when `brand.json` isn't in a
+  `brand/` folder or the root README doesn't mention it. New `brand.json`
+  field `legal` (`owner`, `year`, `contact`, `codeLicense`). The kit's README
+  says the brand has its own license.
 
 ## 1.5.0 (2026-11-11)
 

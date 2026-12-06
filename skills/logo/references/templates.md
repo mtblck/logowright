@@ -52,17 +52,20 @@ Install: host `logo.png`, set `templates.email.logoUrl`, export again, open `sig
 - **Layouts** Title, Section, Content, Two columns, Statement, Closing. Six layouts cover almost every talk; more become a choice nobody makes.
 - **Colour** Title, section and closing slides on the brand colour; content slides on paper so charts and screenshots sit on a calm ground. The accent marks one thing per slide at most.
 - **Logo** The full lockup on the title and closing slides; on content slides only the small mark in one corner (about 0.4 in), or nothing. Never a large logo on every slide.
+- **Fit** Text never runs into what sits under it. The export shrinks any sample that overflows its box a point at a time, to 60 % of its size and never under 18 pt, then cuts it at a word with an ellipsis (it says so as it runs), and the `.pptx` placeholders are set to shrink on overflow, so long text typed in later fits too.
 - **File** An editable `.pptx` with each layout as a slide master and real placeholders, so new slides keep the design. It opens in PowerPoint, Keynote and Google Slides. Fonts are referenced by name: Google Slides has every Google Font; PowerPoint and Keynote need the font installed, or they substitute.
 
-## Social and Ko-fi
+## Social
+
+The Ko-fi page cover isn't a template any more: it is the portfolio cover (`portfolio/cover.webp`, 2400 × 800), art drawn for the project with no words. See `references/portfolio.md`.
 
 | Image | Size | Keep clear |
 | --- | --- | --- |
 | Link preview (Open Graph) | 1200 × 630 | outer 5 %: some sites crop to 1.91:1 or square |
+| GitHub social preview | 1280 × 640 | outer 40 px, which GitHub asks to keep clear; under 1 MB |
 | Square post (Instagram, Ko-fi, LinkedIn, Bluesky) | 1080 × 1080 | — |
 | Portrait post (Instagram) | 1080 × 1350 | grid crops to 4:5 or square: keep text central |
 | Story / Reel | 1080 × 1920 | top 250 px and bottom 300 px sit under the app's controls |
-| Ko-fi cover | 1200 × 400 (3:1) | sides crop on phones: keep content in the middle 800 px |
 | X header | 1500 × 500 | the profile picture covers the bottom left; keep content centre and right |
 | Avatar | 800 × 800 | most sites crop to a circle: keep art inside the middle 70 % |
 

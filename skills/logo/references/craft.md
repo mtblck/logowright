@@ -12,7 +12,7 @@ The rules `logo` draws by. Read the section you need: before drawing, before loc
 | **Wordmark only** | Short, distinctive names; editorial or fashion voice | It still needs a favicon: take one letter, or the word's distinctive detail |
 | **Wordmark with one modified letter** | The idea lives in a letter (a counter becomes a lens, a stem becomes a pin) | Modify one letter only, and keep it readable as that letter |
 | **Abstract mark** | The product is abstract (infrastructure, finance, a platform) | Generic blobs and swooshes. Base it on a real property of the product, like flow, layers or a grid |
-| **Emblem / badge** | Crafts, food and drink, clubs, heritage | Detail that dies at small sizes: make a simplified inner mark for icons |
+| **Emblem / badge** | Crafts, food and drink, clubs, heritage | Detail that dies at small sizes: make a simplified inner mark for icons (`emblems.md`, `responsive.md`) |
 | **Dynamic** | A system that changes (per person, per season, per page) | Variety that loses the brand: MIT Media Lab's 40,000 generated marks were replaced because nothing stayed constant. Keep one fixed element |
 
 Construction is a separate choice from structure. Any figurative or round mark can be built on a **circle grid** (every curve an arc of one set of circles; see `circle-grid.md`), which is what makes a bird or a leaf look engineered rather than drawn.
@@ -89,7 +89,7 @@ The voices that open at weirdness 3 and up (chunky, stencil, marker, odd-serif, 
 
 - **The size ladder** Full lockup, then the mark, then the favicon: each step drops detail but keeps the geometry. Redraw the small steps with heavier parts rather than shrinking the big one, and check them on whole pixels (a 16 px favicon wants edges on the pixel grid).
 - **Favicon** At 16 px only the silhouette survives. If the mark has fine detail, draw a `favicon.svg` with the detail enlarged or removed, often on a rounded tile in the primary colour so it holds up in both light and dark tabs (`icon.favicon`, or `icon.faviconBackground` to have the export add the tile).
-- **App icon** The art fills about 60–65 % of the tile (`icon.scale`, default 0.62) on an opaque background. iOS adds its own rounded corners, so `app-icon-1024.png` and `apple-touch-icon.png` are square and opaque.
+- **App icon** The art fills about 60–65 % of the tile (`icon.scale`, default 0.62) on an opaque background. iOS adds its own rounded corners, so `app-icon-1024.png`, `apple-touch-icon.png` and everything in `icons/ios/` are square and opaque (no alpha, which the App Store refuses). The export also writes the iOS dark and tinted versions (the art on a clear ground), and Android's adaptive layers: the foreground and a one-colour themed layer on a 108 dp canvas with the art inside the middle 66 dp (`icon.maskableScale`, default 0.5), the tile colour as the background.
 - **Maskable (Android)** Launchers crop to a circle, squircle or other shape, so the art stays inside the central 80 % circle: `icon.maskableScale`, default 0.5. Check the circle crop on `check.png`.
 - **Tile colour** Usually the primary colour with the dark or reversed mark on it, or paper with the normal mark. A white tile with a thin mark looks unfinished on a home screen.
 

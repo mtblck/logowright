@@ -3,9 +3,10 @@
  * kit's README and one zip of everything.
  *
  *   social/og-image.png  1200 × 630 link preview (Open Graph, X, Slack, iMessage)
+ *   social/github-preview.png  1280 × 640 GitHub repo social preview (Settings > Social preview)
  *   social/avatar.png    800 × 800 profile picture (GitHub, X, Ko-fi, Bluesky)
  *   pdf/<logo>.pdf       each logo and its versions as a vector PDF, for print shops
- *   README.md            what each file is for
+ *   README.md            what each file is for, and that the brand has its own license
  *   <slug>-brand-kit.zip everything above plus svg/, png/, icons/ and the guidelines
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs'
@@ -24,19 +25,23 @@ export async function social({ b, cfg, out, files, iconSvg, tile, scale, paper, 
   const gf = disp ? `https://fonts.googleapis.com/css2?family=${encodeURIComponent(disp.family).replace(/%20/g, '+')}:wght@${disp.weight || 700}&display=swap` : null
   const bg = cfg.social?.background || paper
   const heroSvg = hero ? readFileSync(join(out, hero.svg), 'utf8') : null
-  const html = `<!doctype html><html><head><meta charset="utf-8">${gf ? `<link rel="stylesheet" href="${gf}">` : ''}<style>
-body{margin:0;width:1200px;height:630px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;position:relative;overflow:hidden}
-img{max-width:680px;max-height:${cfg.tagline ? 190 : 240}px}
-p{margin:0;font:${disp?.weight || 700} 34px/1.25 ${disp ? `'${disp.family}',` : ''}system-ui,sans-serif;color:${ink};text-align:center;max-width:900px;letter-spacing:-.01em}
-${accent ? `body::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:${accent}}` : ''}
+  // The same card at each size: 1200 × 630 for Open Graph, 1280 × 640 for a GitHub repo's social preview.
+  for (const [file, w, h] of [['og-image.png', 1200, 630], ['github-preview.png', 1280, 640]]) {
+    const k = h / 630
+    const html = `<!doctype html><html><head><meta charset="utf-8">${gf ? `<link rel="stylesheet" href="${gf}">` : ''}<style>
+body{margin:0;width:${w}px;height:${h}px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(34 * k)}px;position:relative;overflow:hidden}
+img{max-width:${Math.round(680 * k)}px;max-height:${Math.round((cfg.tagline ? 190 : 240) * k)}px}
+p{margin:0;font:${disp?.weight || 700} ${Math.round(34 * k)}px/1.25 ${disp ? `'${disp.family}',` : ''}system-ui,sans-serif;color:${ink};text-align:center;max-width:${Math.round(900 * k)}px;letter-spacing:-.01em}
+${accent ? `body::after{content:'';position:absolute;left:0;right:0;bottom:0;height:${Math.round(14 * k)}px;background:${accent}}` : ''}
 </style></head><body>${heroSvg ? `<img src="${dataUri(heroSvg)}" alt="">` : ''}${cfg.tagline ? `<p>${esc(cfg.tagline)}</p>` : ''}</body></html>`
-  const page = await b.newPage({ viewport: { width: 1200, height: 630 } })
-  await page.setContent(html, { waitUntil: 'networkidle' })
-  await page.evaluate(() => document.fonts.ready)
-  const og = join(out, 'social', 'og-image.png')
-  await page.screenshot({ path: og })
-  await page.close()
-  written.push(og)
+    const page = await b.newPage({ viewport: { width: w, height: h } })
+    await page.setContent(html, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.fonts.ready)
+    const shot = join(out, 'social', file)
+    await page.screenshot({ path: shot })
+    await page.close()
+    written.push(shot)
+  }
   written.push(await png(b, iconSvg, join(out, 'social', 'avatar.png'), { width: 800, height: 800, bg: cfg.social?.avatarBackground || tile, scale }))
   return written
 }
@@ -74,7 +79,7 @@ export function readme({ cfg, out, files }) {
     `# ${cfg.name} brand kit`,
     '',
     cfg.tagline ? `${cfg.tagline}\n` : '',
-    'Start with `brand-guidelines.pdf`: it shows the logo, how to use it, the typefaces and the colours.',
+    has('brand-guidelines.pdf') ? 'Start with `brand-guidelines.pdf`: it shows the logo, how to use it, the typefaces and the colours.' : 'Start with `svg/` and `check.png`: the logo files, and the logo at real sizes on light and dark.',
     '',
     '## Which file to use',
     '',
@@ -84,15 +89,20 @@ export function readme({ cfg, out, files }) {
     '| The logo in a document, slide or email | `png/` at the width you need (transparent background) |',
     '| The logo for a printer, sign shop or merch | `pdf/` (vector), or `svg/` if they accept it |',
     '| Only one ink available (stamps, embroidery, engraving) | `svg/*-black.svg` or `svg/*-white.svg` |',
-    has('icons') ? '| Favicons and app icons for a website | `icons/`: copy the files to the site root and paste `icons/head.html` into the page `<head>` |' : '',
-    has('icons/app-icon-1024.png') ? '| An App Store or Play Store icon | `icons/app-icon-1024.png` (square, opaque; the store rounds the corners) |' : '',
-    has('social') ? '| A link preview (Open Graph) image | `social/og-image.png` (1200 × 630) |' : '',
-    has('social') ? '| A profile picture | `social/avatar.png` (800 × 800) |' : '',
-    has('templates/email') ? '| An email signature | `templates/email/`: host `logo.png`, open `signature.html` in a browser, copy it and paste it into the mail settings |' : '',
-    has('templates/business-card') ? '| Business cards | `templates/business-card/business-card.pdf` (US 3.5 × 2 in, bleed included, front and back): send it to the printer as is |' : '',
-    has('templates/slides') ? '| A presentation | `templates/slides/*.pptx` (PowerPoint, Keynote or Google Slides): add slides from its layouts |' : '',
-    has('templates/social') ? '| A social post, story, Ko-fi cover or X header | `templates/social/`: a sample of each, plus a `-blank` version to design on |' : '',
-    has('web/palette.css') ? '| Colours for a website or app, light and dark | `web/palette.css` (or `web/palette.tailwind.css` on Tailwind v4, `web/tokens.json` for Figma or Style Dictionary); open `web/palette.html` to see every value and its contrast |' : '',
+    has('icons') ? '| Favicons and app icons for a website | `icons/`: copy the files to the site root and paste `icons/head.html` into the page `<head>` |' : null,
+    has('icons/ios') ? '| An iPhone or iPad app icon | `icons/ios/AppIcon.appiconset/`: drag it into the Xcode project\'s Assets (it has the dark and tinted versions); `icons/ios/sizes/` has every size for older projects |' : null,
+    has('icons/android') ? '| An Android app icon | `icons/android/res/`: copy it over `app/src/main/res/` (every density, the adaptive and themed layers); the Play Store listing takes `icons/android/play-store-512.png` |' : null,
+    has('icons/app-icon-1024.png') ? '| An App Store icon, or any square icon | `icons/app-icon-1024.png` (square, opaque; the store rounds the corners) |' : null,
+    has('social') ? '| A link preview (Open Graph) image | `social/og-image.png` (1200 × 630) |' : null,
+    has('social') ? '| A GitHub repo\'s social preview | `social/github-preview.png` (1280 × 640): upload it in the repo\'s Settings > General > Social preview |' : null,
+    has('social') ? '| A profile picture | `social/avatar.png` (800 × 800) |' : null,
+    has('templates/email') ? '| An email signature | `templates/email/`: host `logo.png`, open `signature.html` in a browser, copy it and paste it into the mail settings |' : null,
+    has('templates/business-card') ? '| Business cards | `templates/business-card/business-card.pdf` (US 3.5 × 2 in, bleed included, front and back): send it to the printer as is |' : null,
+    has('templates/slides') ? '| A presentation | `templates/slides/*.pptx` (PowerPoint, Keynote or Google Slides): add slides from its layouts |' : null,
+    has('templates/social') ? '| A social post, story or X header | `templates/social/`: a sample of each, plus a `-blank` version to design on |' : null,
+    has('portfolio/cover.webp') ? '| A case-study or portfolio page, or a Ko-fi cover | `portfolio/cover.webp` (2400 × 800, shown 1200 × 400) on wide screens, `portfolio/cover-mobile.webp` (1000 × 800) under 640 px (each also as `.png` and `.svg`), `portfolio/icon.png` (512, square corners), and `portfolio/alt.txt` as both covers\' alt text |' : null,
+    !has('portfolio/cover.webp') && has('portfolio/icon.png') ? '| A portfolio or case-study icon | `portfolio/icon.png` (512 × 512, square corners; the site rounds them) |' : null,
+    has('web/palette.css') ? '| Colours for a website or app, light and dark | `web/palette.css` (or `web/palette.tailwind.css` on Tailwind v4, `web/tokens.json` for Figma or Style Dictionary); open `web/palette.html` to see every value and its contrast |' : null,
     '',
     '## Contents',
     '',
@@ -103,18 +113,22 @@ export function readme({ cfg, out, files }) {
       ['pdf/', 'every logo as a vector PDF'],
       ['icons/', '`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons, `site.webmanifest`, `head.html`'],
       ['social/', 'link preview and avatar'],
-      ['templates/', 'email signature, business card, slide template and social posts'],
+      ['templates/', [['email', 'email signature'], ['business-card', 'business card'], ['slides', 'slide template'], ['social', 'social posts']].filter(([d]) => has(`templates/${d}`)).map(([, n]) => n).join(', ').replace(/, ([^,]*)$/, ' and $1')],
+      ['portfolio/', 'art for a case-study page and Ko-fi: a wide and a phone cover (WebP), a square icon, the alt text and a preview of them on a light and a dark page'],
       ['web/', 'the website palette: 12-step OKLCH scales and light and dark roles as CSS, a Tailwind v4 theme and W3C design tokens, with a preview and contrast report'],
-      ['check.png', 'the logo at real pixel sizes, on light and dark, in browser tabs and on a home screen'],
+      ['check.png', `the logo at real pixel sizes, on light and dark${has('icons') ? ', in browser tabs and on a home screen' : ''}`],
+      ['LICENSE', 'the license for everything here: all rights reserved, and not covered by any code license'],
+      ['TRADEMARKS.md', 'what anyone may do with the name and logo without asking, and what not'],
     ]
       .filter(([p]) => has(p))
       .map(([p, d]) => `- \`${p}\`: ${d}`),
     '',
+    has('LICENSE') ? `## Using the name and logo\n\nThe ${cfg.name || 'brand'} name, logos and everything in this kit are all rights reserved and are not covered by the license of any code they ship with. \`TRADEMARKS.md\` says what you may do without asking, such as linking to ${cfg.name || 'the brand'} or saying your project works with it. Anything else needs permission.\n` : '',
     cfg.type?.display ? `Typefaces: ${[...new Set([cfg.type.display?.family, cfg.type.text?.family].filter(Boolean))].join(' and ')}, free from fonts.google.com. The wordmark is already outlined, so the logo files don't need the font installed.` : '',
     '',
   ]
   const file = join(out, 'README.md')
-  writeFileSync(file, lines.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n'))
+  writeFileSync(file, lines.filter((l) => l != null).filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n'))
   return file
 }
 
