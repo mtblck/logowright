@@ -21,6 +21,7 @@ import { createRequire } from 'node:module'
 import { png } from './render.mjs'
 import { CACHE } from './brand.mjs'
 import { contrast } from './guide.mjs'
+import { slugOf } from './config.mjs'
 
 const PPTXGEN = 'pptxgenjs@4.0.1'
 const JSZIP = 'jszip@3.10.2'
@@ -33,7 +34,7 @@ const dataUri = (svgText) => 'data:image/svg+xml;base64,' + Buffer.from(svgText)
  * returns { written, previews }, where previews holds paths (relative to out) for
  * the brand guidelines' template pages, only for the templates it made.
  */
-export async function templates({ b, cfg, out, files, iconSvg, tile, scale, colors, ink, paper, want = new Set(['email', 'card', 'slides', 'posts']) }) {
+export async function templates({ b, cfg, out, files, iconSvg, tile, scale, colors, ink, paper, want = new Set(['email', 'card', 'slides', 'posts']), fonts = '' }) {
   const t = cfg.templates || {}
   const byRole = (role) => colors.find((c) => c.role === role)?.hex
   const accent = byRole('accent')
@@ -43,9 +44,6 @@ export async function templates({ b, cfg, out, files, iconSvg, tile, scale, colo
   const disp = cfg.type?.display || cfg.type?.text || { family: 'Arial', weight: 700 }
   const body = cfg.type?.text || cfg.type?.display || { family: 'Arial', weight: 400 }
   const ff = (f) => `'${f.family}', Arial, Helvetica, sans-serif`
-  const fams = new Map()
-  for (const f of [disp, body]) fams.set(f.family, new Set([...(fams.get(f.family) || []), 400, 700, f.weight || 400]))
-  const gf = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${[...fams].map(([fam, ws]) => `family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@${[...ws].sort((x, y) => x - y).join(';')}`).join('&')}&display=swap">`
   const site = String(cfg.contact?.website || cfg.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
   const contact = {
     name: 'Your Name',
@@ -58,7 +56,7 @@ export async function templates({ b, cfg, out, files, iconSvg, tile, scale, colo
   const read = (p) => readFileSync(join(out, p), 'utf8')
   const lock = files.horizontal || files.wordmark || files.stacked || files.mark
   const stack = files.stacked || lock
-  const svgOf = (f, onDark) => (f ? read(onDark ? f.dark || f.white : f.svg) : null)
+  const svgOf = (f, onDark) => (f ? read(onDark ? f.dark || f.white || f.svg : f.svg) : null)
   const written = [], previews = {}
   const dir = (d) => (mkdirSync(join(out, 'templates', d), { recursive: true }), join(out, 'templates', d))
   const rel = (p) => p.slice(out.length + 1)
@@ -114,7 +112,7 @@ ${sig}
     const lighten = (hex) => '#' + hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) + (255 - parseInt(h, 16)) * 0.6).toString(16).padStart(2, '0')).join('')
     const darkSig = shown.split(ink).join('#e8eae9').split(muted).join('#a3aaa6').split(link).join(lighten(link))
     const pane = (dark) => `<div class="m${dark ? ' d' : ''}"><div class="bar"><i></i><i></i><i></i><span>${dark ? 'Dark mode' : 'New message'}</span></div><div class="b"><p>Hi Sam,</p><p>Thanks for the call today. The files are attached.</p><p>Best,</p><div class="s">${dark ? darkSig : shown}</div></div></div>`
-    previews.email = rel(await shoot(`<!doctype html><html><head>${gf}<style>
+    previews.email = rel(await shoot(`<!doctype html><html><head>${fonts}<style>
 body{margin:0;background:#eceeed;padding:28px;display:flex;gap:28px;font-family:Arial,Helvetica,sans-serif}
 .m{width:520px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#f4f4f4;font-size:12px;color:#777}.bar i{width:10px;height:10px;border-radius:50%;background:#d6d6d6}.bar span{margin-left:8px}
@@ -139,7 +137,7 @@ body{margin:0;background:#eceeed;padding:28px;display:flex;gap:28px;font-family:
 <div style="position:absolute;left:${(bleed + m) * IN}px;bottom:${(bleed + m) * IN}px;font:400 ${7.5 * IN / 72}px/1.55 ${ff(body)};color:${ink}">${lines.map(esc).join('<br>')}</div>
 ${markSvg ? `<img src="${dataUri(markSvg)}" style="position:absolute;right:${(bleed + m) * IN}px;top:${(bleed + m) * IN}px;height:${0.42 * IN}px">` : ''}
 ${accent ? `<span style="position:absolute;right:${(bleed + m) * IN}px;bottom:${(bleed + m) * IN}px;width:${0.42 * IN}px;height:${0.04 * IN}px;background:${accent}"></span>` : ''}</section>`
-    const html = `<!doctype html><html><head><meta charset="utf-8">${gf}<style>
+    const html = `<!doctype html><html><head><meta charset="utf-8">${fonts}<style>
 @page{size:${W + 2 * bleed}in ${H + 2 * bleed}in;margin:0}
 html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .c{position:relative;width:${(W + 2 * bleed) * IN}px;height:${(H + 2 * bleed) * IN}px;overflow:hidden;break-after:page}
@@ -239,7 +237,7 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
       return `<div${fit} style="${style}">${v.map((x, i) => l.name === 'TWO_COLUMN' && i === 0 ? `<p style="margin:0 0 ${10 * pt}px;font-weight:700">${esc(x)}</p>` : `<p style="margin:0 0 ${10 * pt}px;padding-left:${22 * pt}px;text-indent:-${22 * pt}px;line-height:1.2">•&nbsp;&nbsp;${esc(x)}</p>`).join('')}</div>`
     }
     const slideHtml = layouts.map((l, i) => `<section class="s" style="background:${l.bg}">${l.items.map((it) => el(it, l)).join('')}${l.slideNumber ? `<div style="position:absolute;right:${M * PX}px;top:${(H - 0.6) * PX}px;font:400 ${11 * pt}px '${body.family}',sans-serif;color:${ink}">${i + 1}</div>` : ''}</section>`).join('')
-    const html = `<!doctype html><html><head><meta charset="utf-8">${gf}<style>
+    const html = `<!doctype html><html><head><meta charset="utf-8">${fonts}<style>
 @page{size:${W}in ${H}in;margin:0}html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .s{position:relative;width:${W * PX}px;height:${H * PX}px;overflow:hidden;break-after:page}
 </style></head><body>${slideHtml}</body></html>`
@@ -322,8 +320,7 @@ html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exac
         else s.addText(size ? [{ text: v, options: { fontSize: size } }] : v, { placeholder: it.ph })
       }
     }
-    const slug = String(cfg.name || 'brand').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand'
-    const pptxFile = join(d, `${slug}-slides.pptx`)
+    const pptxFile = join(d, `${slugOf(cfg)}-slides.pptx`)
     // pptxgenjs leaves the layouts' placeholders without autofit, so text typed
     // into a new slide would run past its box: mark them shrink on overflow.
     const JSZip = await need(JSZIP, 'jszip', 'pptx')
@@ -361,13 +358,13 @@ h1{margin:0;font:${disp.weight || 700} ${Math.round(96 * u)}px/1.04 '${disp.fami
       if (banner) {
         const hh = h * (banner === 'center' ? 0.34 : 0.3)
         const box = banner === 'center' ? `left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;text-align:center` : `right:${w * 0.08}px;top:50%;transform:translateY(-50%);align-items:flex-end;text-align:right;max-width:${w * 0.55}px`
-        return `<!doctype html><html><head>${gf}<style>${css}
+        return `<!doctype html><html><head>${fonts}<style>${css}
 .g{position:absolute;display:flex;flex-direction:column;gap:${h * 0.07}px;${box}}.g img{height:${hh}px}
 .g p{margin:0;font:${disp.weight || 700} ${Math.round(h * 0.075)}px/1.2 '${disp.family}',sans-serif;color:${onField};max-width:${banner === 'center' ? 760 : w * 0.55}px}</style></head>
 <body><div class="g"><img src="${dataUri(logo)}">${blank ? '' : `<p>${esc(headline)}</p>`}</div><div class="bar"></div></body></html>`
       }
       const pad = Math.round(84 * u)
-      return `<!doctype html><html><head>${gf}<style>${css}
+      return `<!doctype html><html><head>${fonts}<style>${css}
 .logo{position:absolute;left:${pad}px;top:${top + pad}px;height:${Math.round(64 * u)}px}
 .t{position:absolute;left:${pad}px;right:${pad}px;bottom:${bottom + pad + bar}px}</style></head>
 <body><img class="logo" src="${dataUri(logo)}">${blank ? '' : `<div class="t">${kicker ? `<div class="k">${esc(kicker)}</div>` : ''}<h1>${esc(headline)}</h1></div>`}<div class="bar"></div></body></html>`
