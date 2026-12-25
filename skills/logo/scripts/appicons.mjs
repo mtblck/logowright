@@ -20,6 +20,7 @@
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { png, viewBox } from './render.mjs'
+import { oneColour } from './recolour.mjs'
 
 /** Every iOS icon slot: idiom, size in points, scales. */
 const IOS = [
@@ -28,14 +29,6 @@ const IOS = [
 ]
 /** Android launcher densities: legacy icon size, adaptive layer size (108 dp). */
 const DENSITIES = { mdpi: [48, 108], hdpi: [72, 162], xhdpi: [96, 216], xxhdpi: [144, 324], xxxhdpi: [192, 432] }
-
-/** The art in one colour, every pixel kept by its alpha (Android's themed icon layer). */
-function silhouette(svgText, color = '#ffffff') {
-  return svgText
-    .replace(/\b(fill|stroke|stop-color)="(?!none|url)[^"]*"/g, `$1="${color}"`)
-    .replace(/\b(fill|stroke|stop-color):\s*(?!none|url)[^;"}]+/g, `$1:${color}`)
-    .replace(/<svg\b(?![^>]*\bfill=)/, `<svg fill="${color}"`)
-}
 
 /** The art in grey, its light and dark kept (the iOS tinted icon takes its tint from lightness). */
 function greyed(svgText) {
@@ -46,7 +39,7 @@ function greyed(svgText) {
 
 const fmt = (n) => String(n).replace(/\.0$/, '')
 
-export async function appIcons({ b, out, iconSvg, tile, scale = 0.62, maskScale = 0.5, roundScale }) {
+export async function appIcons({ b, out, iconSvg, monoSvg, tile, scale = 0.62, maskScale = 0.5, roundScale }) {
   const written = []
   const put = async (file, opts, svg = iconSvg) => written.push(await png(b, svg, file, opts))
   const text = (file, s) => {
@@ -105,7 +98,7 @@ export async function appIcons({ b, out, iconSvg, tile, scale = 0.62, maskScale 
     // Adaptive layers: 108 dp, the launcher masks it to a shape inside the middle 72 dp
     // and keeps the art safe inside the 66 dp circle.
     await put(join(d, 'ic_launcher_foreground.png'), { width: layer, height: layer, scale: maskScale })
-    await put(join(d, 'ic_launcher_monochrome.png'), { width: layer, height: layer, scale: maskScale }, silhouette(iconSvg))
+    await put(join(d, 'ic_launcher_monochrome.png'), { width: layer, height: layer, scale: maskScale }, oneColour(monoSvg || iconSvg, '#ffffff'))
   }
   const anydpi = join(res, 'mipmap-anydpi-v26')
   mkdirSync(anydpi, { recursive: true })
