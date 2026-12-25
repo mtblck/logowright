@@ -15,6 +15,7 @@
  *              (circles over grey, circles over colour, the clean mark) for the
  *              concept round; constructionOverlay() writes the circles alone,
  *              aligned to the mark's viewBox, for the brand guidelines.
+ *   Measures   area(d) and crossings(d, p1, p2) (where a line meets an edge).
  *   Letters    solid(text(...).d) turns a glyph into one clean outline; do it
  *              before any boolean on a letter.
  *   Emblems    arcText() sets a line round a circle, along the top (reading
@@ -128,6 +129,20 @@ export function transform(d, { x = 0, y = 0, s = 1, rotate = 0, about = [0, 0] }
 export function bounds(d) {
   const b = item(d).bounds
   return { x: round(b.x), y: round(b.y), w: round(b.width), h: round(b.height) }
+}
+
+/** Area of a path (holes taken off), in square units: how much of a mark two shapes share. */
+export const area = (d) => Math.abs(item(d).area)
+
+/**
+ * Where the line from p1 to p2 crosses the edge of a path, as distances from
+ * p1, sorted. Two tiles' edges match when the same line along each gives the
+ * same list (styles.mjs `edgesMatch` uses it).
+ */
+export function crossings(d, p1, p2) {
+  const Pp = paper()
+  const line = new Pp.Path.Line({ from: p1, to: p2, insert: false })
+  return item(d).getIntersections(line).map((x) => round(Math.hypot(x.point.x - p1[0], x.point.y - p1[1]))).sort((a, b) => a - b)
 }
 
 // ── Circle grids ─────────────────────────────────────────────────────────────
