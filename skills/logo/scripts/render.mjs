@@ -38,8 +38,8 @@ export async function browser() {
   }
   try {
     return await pw.chromium.launch()
-  } catch {
-    console.error('No Chromium for Playwright here; open the SVGs in a browser instead.')
+  } catch (e) {
+    console.error(`Playwright couldn't start Chromium; open the SVGs in a browser instead. It said: ${String(e.message).split('\n')[0]}`)
     process.exit(2)
   }
 }

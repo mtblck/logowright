@@ -44,31 +44,44 @@ async function ot() {
 
 const fontCache = new Map()
 
+/**
+ * The path of a font file: a Google Font, fetched once into the cache, or a
+ * local .ttf/.otf/.woff as it is. The error for a family or weight Google
+ * Fonts doesn't have carries the answer's `status` (400).
+ */
+export async function fontFile(family, weight = 400, { italic = false } = {}) {
+  if (/\.(ttf|otf|woff)$/i.test(family)) return resolve(family)
+  const slug = family.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  const file = join(CACHE, 'fonts', `${slug}-${weight}${italic ? 'i' : ''}.ttf`)
+  if (existsSync(file)) return file
+  // With no browser User-Agent, the css2 API answers with plain TTF URLs.
+  const fam = encodeURIComponent(family).replace(/%20/g, '+')
+  const res = await reach(`https://fonts.googleapis.com/css2?family=${fam}:ital,wght@${italic ? 1 : 0},${weight}`)
+  if (!res.ok) throw Object.assign(new Error(`Google Fonts has no "${family}" at weight ${weight}${italic ? ' italic' : ''} (${res.status}). Check the family name and its weights on fonts.google.com.`), { status: res.status })
+  const src = (await res.text()).match(/url\((https:[^)]+)\)/)?.[1]
+  if (!src) throw new Error(`No font file in the Google Fonts answer for "${family}"`)
+  const bin = await reach(src)
+  if (!bin.ok) throw new Error(`Couldn't download ${src} (${bin.status})`)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, Buffer.from(await bin.arrayBuffer()))
+  return file
+}
+
+/** fetch() whose failure names the host, not only "fetch failed". */
+async function reach(url) {
+  try {
+    return await fetch(url)
+  } catch (e) {
+    throw new Error(`couldn't reach ${new URL(url).host} (${e.cause?.code || e.message})`)
+  }
+}
+
 /** Fetch (once) and parse a Google Font, or parse a local font file. */
 export async function loadFont(family, weight = 400, { italic = false } = {}) {
   const key = `${family}|${weight}|${italic}`
   if (fontCache.has(key)) return fontCache.get(key)
   const lib = await ot()
-  let file
-  if (/\.(ttf|otf|woff)$/i.test(family)) {
-    file = resolve(family)
-  } else {
-    const slug = family.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-    file = join(CACHE, 'fonts', `${slug}-${weight}${italic ? 'i' : ''}.ttf`)
-    if (!existsSync(file)) {
-      // With no browser User-Agent, the css2 API answers with plain TTF URLs.
-      const fam = encodeURIComponent(family).replace(/%20/g, '+')
-      const url = `https://fonts.googleapis.com/css2?family=${fam}:ital,wght@${italic ? 1 : 0},${weight}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`Google Fonts has no "${family}" at weight ${weight}${italic ? ' italic' : ''} (${res.status}). Check the family name and its weights on fonts.google.com.`)
-      const src = (await res.text()).match(/url\((https:[^)]+)\)/)?.[1]
-      if (!src) throw new Error(`No font file in the Google Fonts answer for "${family}"`)
-      const bin = await fetch(src)
-      if (!bin.ok) throw new Error(`Couldn't download ${src} (${bin.status})`)
-      mkdirSync(dirname(file), { recursive: true })
-      writeFileSync(file, Buffer.from(await bin.arrayBuffer()))
-    }
-  }
+  const file = await fontFile(family, weight, { italic })
   const buf = readFileSync(file)
   const font = lib.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength))
   font.label = /\.(ttf|otf|woff)$/i.test(family) ? family : `${family} ${weight}${italic ? ' italic' : ''}`
@@ -78,6 +91,13 @@ export async function loadFont(family, weight = 400, { italic = false } = {}) {
 }
 
 /**
+ * Scripts whose letters change shape, join, reorder or stack by their
+ * neighbours, or run right to left. text() places one glyph after another, so
+ * these would come out wrong with nothing to show it.
+ */
+const SHAPED = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Tibetan}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Javanese}\p{Script=Balinese}]|\p{M}/u
+
+/**
  * Set `str` in `font` as one outlined path.
  *   size      font size in user units (the em)
  *   tracking  extra space between letters, in em (0.02 = +2 %)
@@ -85,10 +105,15 @@ export async function loadFont(family, weight = 400, { italic = false } = {}) {
  *   anchor    'start' | 'middle' | 'end'
  *   kern      false to ignore the font's kerning
  * Glyphs are laid out one by one with the font's kerning; ligatures and other
- * substitutions are not applied, which is what a wordmark wants anyway.
+ * substitutions are not applied, which is what a wordmark wants anyway. Text
+ * that can't be set that way (Arabic, Hebrew, Devanagari, Thai and others whose
+ * letters join or reorder) is refused: shape it elsewhere and use the outline.
  * Returns { d, width, bbox, capHeight, xHeight, ascender, descender, x, y }.
  */
 export function text(font, str, { size = 100, tracking = 0, x = 0, y = 0, anchor = 'start', kern = true } = {}) {
+  str = String(str).normalize('NFC')
+  const odd = str.match(SHAPED)
+  if (odd) throw new Error(`text() can't set "${str}": ${odd[0].trim() || 'its script'} belongs to a script whose letters join, stack or run right to left, and it places letters one by one. Set the word in a tool that shapes text (Inkscape, Illustrator, or HarfBuzz's hb-view --output-format=svg), convert it to outlines and use that path.`)
   const s = size / font.unitsPerEm
   const glyphs = [...str].map((ch) => font.charToGlyph(ch))
   const missing = [...str].filter((ch, i) => ch.trim() && glyphs[i].index === 0)

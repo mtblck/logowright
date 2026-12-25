@@ -48,15 +48,9 @@ function saturation(hex) {
 }
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
-export async function guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons = true, social = true }) {
+export async function guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons = true, social = true, fonts = '' }) {
   const type = cfg.type || {}
   const disp = type.display || type.text, body = type.text || type.display
-  const fams = [disp, body].filter(Boolean)
-  const weights = new Map()
-  for (const t of fams) weights.set(t.family, new Set([...(weights.get(t.family) || [400]), t.weight || 400, 400, 700]))
-  const gf = fams.length
-    ? `https://fonts.googleapis.com/css2?${[...weights].map(([fam, ws]) => `family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@${[...ws].sort((x, y) => x - y).join(';')}`).join('&')}&display=swap`
-    : null
   const ff = (t) => (t ? `'${t.family}', system-ui, sans-serif` : 'system-ui, sans-serif')
   // The highlight: the most saturated colour that still reads on paper (3:1), for titles and rules.
   const highlight = colors.map((c) => c.hex).filter((h) => contrast(h, '#ffffff') >= 3).sort((x, y) => saturation(y) - saturation(x))[0] || ink
@@ -99,8 +93,8 @@ ${section(1, 'Logo')}
 <div class="hero" style="background:${paper}">${hero ? `<img src="${hero.svg}" alt="${esc(cfg.name)} logo">` : ''}</div>
 <div class="tiles">
   ${mark ? tile(mark.svg, '#ffffff', 'Mark', 84, ';border:1px solid #e3e3e3') : ''}
-  ${mark ? tile(mark.dark || mark.white, dark, 'On dark', 84) : ''}
-  ${mark ? tile(mark.white, highlight, 'Reversed', 84) : ''}
+  ${mark ? tile(mark.dark || mark.white || mark.svg, dark, 'On dark', 84) : ''}
+  ${mark?.white ? tile(mark.white, highlight, 'Reversed', 84) : ''}
   ${files.stacked ? tile(files.stacked.svg, '#ffffff', 'Stacked', 96, ';border:1px solid #e3e3e3') : ''}
 </div>
 <p class="note">Use the full logo wherever there is room, and the mark alone where space is small or square. On dark grounds use the dark version; where only one ink is available, use the one-colour logo in black or white.</p>
@@ -137,7 +131,7 @@ ${section(2, 'Logo rules')}
     <p class="note">Below its minimum width, step down to the mark; below 32 px use the favicon.</p>
     <h3>One colour</h3>
     <div class="row">
-      ${files.horizontal ? `<div class="mono" style="background:#fff;border:1px solid #e3e3e3"><img src="${files.horizontal.black}" alt=""></div><div class="mono" style="background:${ink}"><img src="${files.horizontal.white}" alt=""></div>` : mark ? `<div class="mono" style="background:#fff;border:1px solid #e3e3e3"><img src="${mark.black}" alt=""></div><div class="mono" style="background:${ink}"><img src="${mark.white}" alt=""></div>` : ''}
+      ${files.horizontal?.black ? `<div class="mono" style="background:#fff;border:1px solid #e3e3e3"><img src="${files.horizontal.black}" alt=""></div><div class="mono" style="background:${ink}"><img src="${files.horizontal.white}" alt=""></div>` : mark?.black ? `<div class="mono" style="background:#fff;border:1px solid #e3e3e3"><img src="${mark.black}" alt=""></div><div class="mono" style="background:${ink}"><img src="${mark.white}" alt=""></div>` : ''}
     </div>
   </div>
 </div>
@@ -223,7 +217,7 @@ ${pv.html}
 ${foot(palPage, total)}</section>` : ''
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(cfg.name)} brand guidelines</title>
-${gf ? `<link rel="stylesheet" href="${gf}">` : ''}<style>
+${fonts}<style>
 @page{size:letter;margin:0}
 *{box-sizing:border-box}html,body{margin:0;background:#d9d9d9}
 body{font:11px/1.5 ${ff(body)};color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
