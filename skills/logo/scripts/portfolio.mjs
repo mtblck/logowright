@@ -20,8 +20,9 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs'
 import { join, resolve, dirname, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { browser, viewBox } from './render.mjs'
+import { esc, dataUri } from './util.mjs'
 
 /** Sizes in pixels, and how big each is shown (CSS px), from the portfolio site's spec. */
 export const PORTFOLIO = {
@@ -34,7 +35,6 @@ export const PORTFOLIO = {
   subject: 0.6,
 }
 
-const dataUri = (svgText) => 'data:image/svg+xml;base64,' + Buffer.from(svgText).toString('base64')
 
 /**
  * Draws one SVG to a canvas at w × h over `bg` (covers are never transparent) and encodes it
@@ -183,9 +183,9 @@ export async function portfolio({ b, cfg, base, out, iconSvg, tile, scale = 0.62
   const sheet = (theme, page, text) => `<div class="theme" style="background:${page};color:${text}"><h2>${theme}</h2><div class="row">
 ${made.cover ? `<div><div class="sheet" style="width:1000px"><img src="${rel(made.cover)}" style="width:1000px;height:${1000 / 3}px"><div class="body" style="background:${page === '#ffffff' ? '#fff' : '#1c1c1e'}"><b>${esc(cfg.name)}</b><span></span><span></span></div></div></div>` : ''}
 ${made.mobile ? `<div><div class="sheet" style="width:390px"><img src="${rel(made.mobile)}" style="width:390px;height:312px"><div class="body" style="background:${page === '#ffffff' ? '#fff' : '#1c1c1e'}"><b>${esc(cfg.name)}</b><span></span></div></div></div>` : ''}
-<div class="icons"><img class="ic" src="icon.png" style="width:100px;height:100px;border-radius:22px"><img class="ic" src="icon.png" style="width:58px;height:58px;border-radius:13px"></div>
+<div class="icons"><img class="ic" src="icon.png" alt="" style="width:100px;height:100px;border-radius:22px"><img class="ic" src="icon.png" alt="" style="width:58px;height:58px;border-radius:13px"></div>
 </div></div>`
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; frame-src 'none'"><style>
 body{margin:0;width:1800px;font:13px/1.4 system-ui,sans-serif;background:#888}
 .theme{padding:28px 32px}h2{margin:0 0 14px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
 .row{display:flex;gap:32px;align-items:flex-start}
@@ -206,17 +206,13 @@ ${made.mobile ? `<figure class="g"><div class="f"><img src="${rel(made.mobile)}"
   const tmp = join(d, '.preview.html')
   writeFileSync(tmp, html)
   const page = await b.newPage({ viewport: { width: 1800, height: 100 }, deviceScaleFactor: 1 })
-  await page.goto('file://' + tmp)
+  await page.goto(pathToFileURL(tmp).href)
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
   await page.screenshot({ path: join(d, 'preview.png'), fullPage: true })
   await page.close()
   rmSync(tmp)
   written.push(join(d, 'preview.png'))
   return { written, warnings }
-}
-
-function esc(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 }
 
 // CLI: remake only portfolio/ from brand.json, while drawing the scene.

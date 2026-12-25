@@ -25,6 +25,7 @@
  */
 import { circle, rect, poly, round, svg, text } from './brand.mjs'
 import { union, subtract, intersect, transform, erode, area, crossings, solid } from './geometry.mjs'
+import { linear as lin } from './color.mjs'
 
 // ── Monoline ─────────────────────────────────────────────────────────────────
 
@@ -107,7 +108,6 @@ export function overlap(a, b) {
 
 const hex = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255) }
 const toHex = (c) => '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')
-const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
 const gam = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
 function oklab([r, g, b]) {
   const [R, G, B] = [r, g, b].map(lin)

@@ -27,25 +27,17 @@
  *              passes under another, with a gap, only where you say), knockout()
  *              (one letter cut out of another with a gap all round).
  *
- * Booleans use paper.js (MIT), installed once into the brand-kit cache folder
- * like opentype.js. Output curves are cubic Béziers rounded to 2 decimals.
+ * Booleans use paper.js (MIT), installed once into its own cache folder
+ * like opentype.js (deps.mjs). Output curves are cubic Béziers rounded to 2 decimals.
  */
-import { createRequire } from 'node:module'
-import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
-import { CACHE, circle, round, esc, text } from './brand.mjs'
+import { need } from './deps.mjs'
+import { circle, round, esc, text } from './brand.mjs'
 
 const PAPER = 'paper@0.12.18'
 let P
 function paper() {
   if (P) return P
-  const req = createRequire(join(CACHE, 'package.json'))
-  try {
-    P = req('paper/dist/paper-core.js')
-  } catch {
-    execFileSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', '--prefix', CACHE, PAPER], { stdio: 'ignore' })
-    P = req('paper/dist/paper-core.js')
-  }
+  P = need(PAPER, { entry: 'paper/dist/paper-core.js' })
   P.setup(new P.Size(1, 1))
   return P
 }

@@ -11,35 +11,20 @@
  *   depends on the viewer having the font.
  * - The geometry helpers return path data rounded to 2 decimals.
  *
- * Needs opentype.js. If it isn't importable it is installed once into the
- * cache folder with npm (pinned below); nothing is added to the project.
+ * Needs opentype.js. If it isn't installed it is installed once into its own
+ * cache folder with npm (pinned below, deps.mjs); nothing is added to the project.
  */
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
-import { homedir } from 'node:os'
-import { execFileSync } from 'node:child_process'
-import { createRequire } from 'node:module'
+import { CACHE, need } from './deps.mjs'
+import { esc, googleFontUrl } from './util.mjs'
 
-const OPENTYPE = 'opentype.js@1.3.4'
-export const CACHE = process.env.BRAND_KIT_CACHE || join(homedir(), '.cache', 'brand-kit')
+const OPENTYPE = 'opentype.js@2.0.2'
+export { CACHE }
 
 let opentype
 async function ot() {
-  if (opentype) return opentype
-  try {
-    opentype = (await import('opentype.js')).default
-    return opentype
-  } catch {}
-  const req = createRequire(join(CACHE, 'noop.js'))
-  try {
-    opentype = req('opentype.js')
-    return opentype
-  } catch {}
-  mkdirSync(CACHE, { recursive: true })
-  console.error(`logowright: installing ${OPENTYPE} into ${CACHE} (once)`)
-  execFileSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', '--prefix', CACHE, OPENTYPE], { stdio: 'ignore' })
-  opentype = req('opentype.js')
-  return opentype
+  return (opentype ??= need(OPENTYPE))
 }
 
 const fontCache = new Map()
@@ -55,8 +40,7 @@ export async function fontFile(family, weight = 400, { italic = false } = {}) {
   const file = join(CACHE, 'fonts', `${slug}-${weight}${italic ? 'i' : ''}.ttf`)
   if (existsSync(file)) return file
   // With no browser User-Agent, the css2 API answers with plain TTF URLs.
-  const fam = encodeURIComponent(family).replace(/%20/g, '+')
-  const res = await reach(`https://fonts.googleapis.com/css2?family=${fam}:ital,wght@${italic ? 1 : 0},${weight}`)
+  const res = await reach(googleFontUrl(family, weight, { italic }))
   if (!res.ok) throw Object.assign(new Error(`Google Fonts has no "${family}" at weight ${weight}${italic ? ' italic' : ''} (${res.status}). Check the family name and its weights on fonts.google.com.`), { status: res.status })
   const src = (await res.text()).match(/url\((https:[^)]+)\)/)?.[1]
   if (!src) throw new Error(`No font file in the Google Fonts answer for "${family}"`)
@@ -269,7 +253,7 @@ export function svg({ w, h, title, body, bg }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>${back}${body}</svg>\n`
 }
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+export { esc }
 
 /** Write a file, creating its folder, and print its path. */
 export function write(file, content) {

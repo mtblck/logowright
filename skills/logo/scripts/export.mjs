@@ -58,10 +58,12 @@ import { social, pdfLogos, readme, zip, readZip } from './package.mjs'
 import { templates } from './templates.mjs'
 import { writeLegal } from './legal.mjs'
 import { portfolio } from './portfolio.mjs'
-import { appIcons } from './appicons.mjs'
+import { webIcons } from './icons.mjs'
+import { checkSheet } from './checksheet.mjs'
 import { oneColour } from './recolour.mjs'
 import { chosen, summary, EXPORTS } from './exports.mjs'
 import * as web from './palette.mjs'
+import { esc, family, cleanSvg } from './util.mjs'
 
 const args = process.argv.slice(2)
 const cfgPath = args.find((a) => a.endsWith('.json'))
@@ -69,7 +71,12 @@ if (!cfgPath) {
   console.error('usage: node export.mjs brand.json [--exports icons,palette] [--only icons]')
   process.exit(1)
 }
-const onlyIcons = args.includes('--only') && args[args.indexOf('--only') + 1] === 'icons'
+const onlyAt = args.indexOf('--only')
+if (onlyAt >= 0 && args[onlyAt + 1] !== 'icons') {
+  console.error(`--only takes one value, icons (to remake icons/ alone), not ${JSON.stringify(args[onlyAt + 1] ?? '')}; to choose parts of the kit use --exports, such as --exports icons,palette`)
+  process.exit(1)
+}
+const onlyIcons = onlyAt >= 0
 const base = dirname(resolve(cfgPath))
 const stop = (lines) => {
   console.error(lines.length === 1 ? `${cfgPath}: ${lines[0]}` : `${cfgPath} has ${lines.length} problems, and nothing was exported:\n${lines.map((l) => `  - ${l}`).join('\n')}`)
@@ -82,7 +89,11 @@ try {
   stop([e.code === 'ENOENT' ? 'there is no such file' : `can't be read as JSON (${e.message})`])
 }
 const askedAt = args.indexOf('--exports')
-const asked = onlyIcons ? 'icons' : askedAt >= 0 ? args[askedAt + 1] ?? '' : undefined
+if (askedAt >= 0 && (!args[askedAt + 1] || args[askedAt + 1].startsWith('--') || args[askedAt + 1].endsWith('.json'))) {
+  console.error('--exports needs a list of parts after it, such as --exports icons,palette (node exports.mjs lists them); leave it off to make everything brand.json asks for')
+  process.exit(1)
+}
+const asked = onlyIcons ? 'icons' : askedAt >= 0 ? args[askedAt + 1] : undefined
 const found = checkConfig(cfg, base, { asked })
 for (const w of found.warnings) console.warn(`warning: ${w}`)
 if (found.errors.length) stop(found.errors)
@@ -90,7 +101,8 @@ const want = chosen(cfg, asked)
 const slug = slugOf(cfg)
 const dest = resolve(base, cfg.out || 'dist')
 const at = (p) => resolve(base, p)
-const read = (p) => readFileSync(at(p), 'utf8')
+// Drawings are read cleaned of anything that can run or reach out (config.mjs has warned of any).
+const read = (p) => (p.endsWith('.svg') ? cleanSvg(readFileSync(at(p), 'utf8')).svg : readFileSync(at(p), 'utf8'))
 const colors = cfg.colors || []
 const byRole = (role) => colors.find((c) => c.role === role)?.hex
 const ink = byRole('primary') || byRole('ink') || '#111111'
@@ -180,112 +192,10 @@ const iconSvg = read(iconFile)
 const iconMono = icon.black ? read(icon.black) : !icon.file && cfg.logos?.mark?.black ? read(cfg.logos.mark.black) : undefined
 const tile = icon.background || paper
 const scale = icon.scale ?? 0.62
-const I = (f) => join(out, 'icons', f)
-if (want.has('icons')) {
-  mkdirSync(join(out, 'icons'), { recursive: true })
-  const favSrc = icon.favicon ? read(icon.favicon) : iconSvg
-  const favTile = icon.faviconBackground // optional: favicon drawn on a rounded tile
-  const fav = (size, file) =>
-    png(b, favSrc, file, favTile ? { width: size, height: size, bg: favTile, scale: icon.faviconScale ?? 0.78, radius: 0.22 } : { width: size, height: size })
-  const icoParts = []
-  for (const s of [16, 32, 48]) {
-    wrote(await fav(s, I(`favicon-${s}.png`)))
-    icoParts.push([s, readFileSync(I(`favicon-${s}.png`))])
-  }
-  writeFileSync(I('favicon.ico'), ico(icoParts))
-  wrote(I('favicon.ico'))
-  writeFileSync(I('favicon.svg'), favTile ? tileSvg(favSrc, favTile, icon.faviconScale ?? 0.78, 0.22) : favSrc)
-  wrote(I('favicon.svg'))
-  // Apple and app stores want an opaque square; the OS rounds the corners itself.
-  wrote(await png(b, iconSvg, I('apple-touch-icon.png'), { width: 180, height: 180, bg: tile, scale }))
-  wrote(await png(b, iconSvg, I('app-icon-1024.png'), { width: 1024, height: 1024, bg: tile, scale }))
-  // PWA "any" icons: rounded tile. "maskable": full bleed, art inside the 80 % safe circle.
-  wrote(await png(b, iconSvg, I('icon-192.png'), { width: 192, height: 192, bg: tile, scale, radius: 0.2 }))
-  wrote(await png(b, iconSvg, I('icon-512.png'), { width: 512, height: 512, bg: tile, scale, radius: 0.2 }))
-  wrote(await png(b, iconSvg, I('icon-maskable-192.png'), { width: 192, height: 192, bg: tile, scale: icon.maskableScale ?? 0.5 }))
-  wrote(await png(b, iconSvg, I('icon-maskable-512.png'), { width: 512, height: 512, bg: tile, scale: icon.maskableScale ?? 0.5 }))
-  const manifest = {
-    name: cfg.name,
-    short_name: cfg.shortName || cfg.name,
-    icons: [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-      { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
-    theme_color: icon.themeColor || tile,
-    background_color: icon.themeColor || tile,
-    display: 'standalone',
-  }
-  writeFileSync(I('site.webmanifest'), JSON.stringify(manifest, null, 2) + '\n')
-  wrote(I('site.webmanifest'))
-  writeFileSync(
-    I('head.html'),
-    `<!-- Copy icons/ to the site root (public/), then paste into <head>. -->
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="${icon.themeColor || tile}">
-`
-  )
-  wrote(I('head.html'))
-  // Native apps: iOS asset catalog and sizes, Android mipmaps and adaptive layers.
-  for (const f of await appIcons({ b, out: join(out, 'icons'), iconSvg, monoSvg: iconMono, tile, scale, maskScale: icon.maskableScale ?? 0.5, roundScale: icon.roundScale })) wrote(f)
-}
-const hasIcons = want.has('icons')
+if (want.has('icons')) for (const f of await webIcons({ b, cfg, out: join(out, 'icons'), iconSvg, iconMono, favSrc: icon.favicon ? read(icon.favicon) : iconSvg, tile, scale })) wrote(f)
 
 // ── Check sheet ──────────────────────────────────────────────────────────────
-const shown = onlyIcons ? [] : logos
-const markKey = files.mark ? 'mark' : null
-const markLight = markKey ? files.mark.svg : null
-const markDark = markKey ? files.mark.dark || files.mark.white || files.mark.svg : null
-const img = (src, w, extra = '') => `<img src="${src}" style="width:${w}px;height:auto;display:block" ${extra}>`
-const sizes = [16, 24, 32, 48, 64, 128]
-const ramp = (src, bg, fg) =>
-  `<div class="ramp" style="background:${bg};color:${fg}">${sizes.map((s) => `<figure>${img(src, s)}<figcaption>${s}</figcaption></figure>`).join('')}</div>`
-const check = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(cfg.name)}: check sheet</title><style>
-body{margin:0;padding:32px;font:13px/1.4 system-ui,sans-serif;background:#f3f2ef;color:#333;width:1216px;box-sizing:border-box}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#777;margin:28px 0 10px}
-.row{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
-.ramp{display:flex;align-items:flex-end;gap:28px;padding:20px 24px;border-radius:10px}
-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-figcaption{font-size:11px;opacity:.6}
-.panel{padding:28px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:28px}
-.tab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px 8px 0 0;width:200px;font-size:12px}
-.tab img{width:16px;height:16px}
-.home{display:grid;grid-template-columns:repeat(4,60px);gap:18px;padding:24px;border-radius:10px;background:linear-gradient(160deg,#7a8ca8,#3b4660)}
-.home i{width:60px;height:60px;border-radius:13.4px;background:rgba(255,255,255,.35)}
-.home img{width:60px;height:60px;border-radius:13.4px}
-.circ{border-radius:50%;overflow:hidden}
-</style></head><body>
-<h1 style="font-size:20px;margin:0">${esc(cfg.name)}: check sheet</h1>
-<p>Everything at real pixel size. Read it at 100 %: if a detail is gone at 16 or 32, simplify the favicon.</p>
-${markKey ? `<h2>Mark size ramp (light, dark)</h2><div class="row">${ramp(markLight, '#ffffff', '#333')}${ramp(markDark, dark, '#ddd')}</div>` : ''}
-${shown.filter(([k]) => k !== 'mark').length ? `<h2>Logos on light and dark, at display size and at minimum width</h2>` : ''}
-${shown
-  .filter(([k]) => k !== 'mark')
-  .map(([k, l]) => {
-    const f = files[k]
-    const vb = viewBox(read(l.file))
-    const w = Math.round(Math.min(480, (140 * vb.w) / vb.h))
-    return `<div class="row" style="margin-bottom:16px"><div class="panel" style="background:#fff;flex:1">${img(f.svg, w)}${img(f.svg, l.minWidth || 96)}</div><div class="panel" style="background:${dark};flex:1">${img(f.dark || f.white || f.svg, w)}${img(f.dark || f.white || f.svg, l.minWidth || 96)}</div></div>`
-  })
-  .join('')}
-${files.mark?.black ? `<h2>One colour: black, white on ink, white on accent</h2><div class="row">
-<div class="panel" style="background:#fff">${img(files.mark.black, 96)}</div>
-<div class="panel" style="background:${ink}">${img(files.mark.white, 96)}</div>
-${byRole('accent') ? `<div class="panel" style="background:${byRole('accent')}">${img(files.mark.white, 96)}</div>` : ''}
-${files.horizontal?.black ? `<div class="panel" style="background:#fff">${img(files.horizontal.black, 240)}</div>` : ''}</div>` : ''}
-${hasIcons ? `<h2>Favicon in a browser tab (16 px), light and dark</h2><div class="row">
-<div style="background:#dee1e6;padding:8px 8px 0;border-radius:10px 10px 0 0"><div class="tab" style="background:#fff;color:#333"><img src="icons/favicon-32.png">${esc(cfg.name)}</div></div>
-<div style="background:#202124;padding:8px 8px 0;border-radius:10px 10px 0 0"><div class="tab" style="background:#35363a;color:#eee"><img src="icons/favicon-32.png">${esc(cfg.name)}</div></div>
-<div class="ramp" style="background:#fff">${[16, 32, 48].map((s) => `<figure><img src="icons/favicon-${s}.png" style="width:${s}px"><figcaption>${s}</figcaption></figure>`).join('')}</div></div>
-<h2>App icon: iOS home screen, Android circle mask, maskable safe zone</h2><div class="row">
-<div class="home"><i></i><img src="icons/app-icon-1024.png"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="panel" style="background:#e9e9ef"><img class="circ" src="icons/icon-maskable-512.png" style="width:108px"><img class="circ" src="icons/icon-maskable-512.png" style="width:48px"><img src="icons/icon-512.png" style="width:96px"><img src="icons/apple-touch-icon.png" style="width:60px;border-radius:13.4px"></div>
-</div>` : ''}</body></html>`
-writeFileSync(join(out, 'check.html'), check)
+writeFileSync(join(out, 'check.html'), checkSheet({ cfg, files, logos: onlyIcons ? [] : logos, read, dark, ink, accent: byRole('accent'), icons: want.has('icons') }))
 wrote(await htmlShot(b, join(out, 'check.html'), join(out, 'check.png'), { width: 1216 }))
 
 // ── The brand's own license and usage policy (also with --only icons) ────────
@@ -320,7 +230,7 @@ if (!onlyIcons) {
     W('palette.tailwind.css', web.tailwind(pal))
     W('tokens.json', web.tokens(pal))
     const t = cfg.type || {}
-    const fam = (x) => (x ? `'${x.family}', system-ui, sans-serif` : undefined)
+    const fam = (x) => (x ? family(x.family) : undefined)
     W('palette.html', web.page(pal, { name: cfg.name, display: fam(t.display || t.text), body: fam(t.text || t.display), link: fonts }))
     wrote(await htmlShot(b, join(out, 'web', 'palette.html'), join(out, 'web', 'palette.png'), { width: 1160 }))
     const msg = web.report(pal)
@@ -328,7 +238,7 @@ if (!onlyIcons) {
   }
   const markVb = cfg.logos?.mark ? viewBox(read(cfg.logos.mark.file)) : null
   const constructionVb = cfg.logos?.mark?.construction ? viewBox(read(cfg.logos.mark.construction)) : null
-  if (want.has('guidelines')) for (const f of await guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons: hasIcons, social: want.has('social'), fonts })) wrote(f)
+  if (want.has('guidelines')) for (const f of await guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons: want.has('icons'), social: want.has('social'), fonts })) wrote(f)
 
   // ── Print PDFs, README and the zip ──────────────────────────────────────────
   for (const f of await pdfLogos({ b, out })) wrote(f)
@@ -369,33 +279,3 @@ function clearEarlier() {
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────────
-function esc(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-}
-/** The art centred on a rounded tile, as one SVG (for favicon.svg). */
-function tileSvg(art, bg, k, r) {
-  const vb = viewBox(art)
-  const s = Math.max(vb.w, vb.h) / k
-  const x = (s - vb.w) / 2, y = (s - vb.h) / 2
-  const inner = art.replace(/<\?xml[^>]*>/, '').replace(/<svg\b/, `<svg x="${x}" y="${y}" width="${vb.w}" height="${vb.h}"`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" rx="${s * r}" fill="${bg}"/>${inner}</svg>\n`
-}
-/** A .ico holding PNG images (supported everywhere that matters since Vista). */
-function ico(parts) {
-  const head = Buffer.alloc(6 + 16 * parts.length)
-  head.writeUInt16LE(0, 0)
-  head.writeUInt16LE(1, 2)
-  head.writeUInt16LE(parts.length, 4)
-  let offset = head.length
-  parts.forEach(([size, data], i) => {
-    const e = 6 + 16 * i
-    head.writeUInt8(size >= 256 ? 0 : size, e)
-    head.writeUInt8(size >= 256 ? 0 : size, e + 1)
-    head.writeUInt16LE(1, e + 4)
-    head.writeUInt16LE(32, e + 6)
-    head.writeUInt32LE(data.length, e + 8)
-    head.writeUInt32LE(offset, e + 12)
-    offset += data.length
-  })
-  return Buffer.concat([head, ...parts.map(([, d]) => d)])
-}
