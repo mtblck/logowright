@@ -200,7 +200,12 @@ export function almost(shapes, ref) {
   for (const [i, a] of angles.entries()) {
     const axis = [0, 90].find((x) => turn(a, x) >= 0.4 && turn(a, x) <= 2.5)
     if (axis != null) out.push(`an edge is ${show(turn(a, axis))}° off ${axis ? 'upright' : 'level'}: straighten it, or lean it on purpose`)
-    else if (angles.length <= 8) for (const c of angles.slice(i + 1)) if (turn(a, c) <= 1.5 && ![0, 90].some((x) => turn(c, x) <= 2.5)) out.push(`edges at ${show(a)}° and ${show(c)}° are nearly parallel: use one angle`)
+    else if (angles.length <= 8) {
+      const nearlyStraight = (c) => [0, 90].some((x) => turn(c, x) <= 2.5)
+      for (const c of angles.slice(i + 1)) {
+        if (turn(a, c) <= 1.5 && !nearlyStraight(c)) out.push(`edges at ${show(a)}° and ${show(c)}° are nearly parallel: use one angle`)
+      }
+    }
   }
   // A bar's width: the distance from an edge to the nearest one facing it across ink, compared only
   // with bars that run the same way (a level bar is drawn a little thinner than an upright one).

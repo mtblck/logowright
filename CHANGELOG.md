@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- Stricter input validation and escaping throughout the export: typeface
+  names, logo files, file paths and text from `brand.json` are checked and
+  escaped before they reach any page, and SVG files are cleaned of anything
+  that can run or reach out. Rendered pages run no scripts.
+- The shared libraries (opentype.js, paper.js, PptxGenJS, JSZip) are pinned
+  and each installed into its own folder, so one no longer removes another.
+- Accessibility: alt text on every picture in the guidelines and templates,
+  the page language set, tagged PDFs, and colours that keep text readable
+  when a brand's own colours are too light.
+- `--only` and `--exports` refuse values they don't know, and the export
+  warns when an email signature has no hosted logo URL.
+- The export scripts are split into smaller modules (`util`, `color`,
+  `deps`, `icons`, `checksheet`, `oklch`, `palettefiles`, `guide/`,
+  `templates/`). The kit they make is the same, file for file.
+- New unit tests for the helpers, colour maths, palette, export picker, zip
+  and .ico writer; CI runs every test file and pins its Claude Code version.
+- SKILL.md is shorter: the file table moved to `references/files.md`, and
+  the export question is one line unless you ask for the menu.
+
 ## 2.4.0 (2026-12-25)
 
 - `scripts/check.mjs` checks drawn logos against the rules that can be measured:
