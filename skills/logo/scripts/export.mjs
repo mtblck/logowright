@@ -52,6 +52,7 @@ import { templates } from './templates.mjs'
 import { writeLegal } from './legal.mjs'
 import { portfolio } from './portfolio.mjs'
 import { appIcons } from './appicons.mjs'
+import { oneColour } from './recolour.mjs'
 import { chosen, summary, EXPORTS } from './exports.mjs'
 import * as web from './palette.mjs'
 
@@ -103,6 +104,8 @@ if (!onlyIcons) {
       }
     }
   }
+  // A pattern dropped from brand.json leaves no old copy behind.
+  if (earlier && !cfg.pattern?.file) for (const f of ['svg/pattern.svg', 'png/pattern-2048.png']) if (existsSync(join(out, f))) rmSync(join(out, f))
   if (earlier && !want.has('email') && !want.has('card') && !want.has('slides') && !want.has('posts') && existsSync(join(out, 'templates')) && !readdirSync(join(out, 'templates')).length) rmSync(join(out, 'templates'), { recursive: true })
 }
 const b = await browser()
@@ -120,7 +123,7 @@ if (!onlyIcons) {
     const variants = [['', l.file], ['-dark', l.dark]]
     // One-colour versions: drawn ones (l.black / l.white) win; otherwise recolour the main file.
     const flat = l.black || l.white ? read(l.black || l.white) : read(l.file)
-    if (l.mono !== false) variants.push(['-black', mono(flat, '#000000')], ['-white', mono(flat, '#ffffff')])
+    if (l.mono !== false) variants.push(['-black', oneColour(flat, '#000000')], ['-white', oneColour(flat, '#ffffff')])
     for (const [suffix, src] of variants) {
       if (!src) continue
       const text = src.startsWith('<') ? src : read(src)
@@ -143,8 +146,19 @@ if (!onlyIcons) {
   }
 }
 
+// A tile style's repeat (references/tile.md): copied as svg/pattern.svg, with a PNG for documents.
+if (!onlyIcons && cfg.pattern?.file) {
+  const text = read(cfg.pattern.file)
+  const svgOut = join(out, 'svg', 'pattern.svg')
+  writeFileSync(svgOut, text)
+  wrote(svgOut)
+  wrote(await png(b, text, join(out, 'png', 'pattern-2048.png'), { width: 2048 }))
+}
+
 // ── Icons ────────────────────────────────────────────────────────────────────
 const iconSvg = read(iconFile)
+// The one-colour icon (Android's themed layer): icon.black, or the mark's own black file when the icon is the mark.
+const iconMono = icon.black ? read(icon.black) : !icon.file && cfg.logos?.mark?.black ? read(cfg.logos.mark.black) : undefined
 const tile = icon.background || paper
 const scale = icon.scale ?? 0.62
 const I = (f) => join(out, 'icons', f)
@@ -198,7 +212,7 @@ if (want.has('icons')) {
   )
   wrote(I('head.html'))
   // Native apps: iOS asset catalog and sizes, Android mipmaps and adaptive layers.
-  for (const f of await appIcons({ b, out: join(out, 'icons'), iconSvg, tile, scale, maskScale: icon.maskableScale ?? 0.5, roundScale: icon.roundScale })) wrote(f)
+  for (const f of await appIcons({ b, out: join(out, 'icons'), iconSvg, monoSvg: iconMono, tile, scale, maskScale: icon.maskableScale ?? 0.5, roundScale: icon.roundScale })) wrote(f)
 }
 const hasIcons = want.has('icons')
 
@@ -311,13 +325,6 @@ await b.close()
 // ── helpers ─────────────────────────────────────────────────────────────────
 function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-}
-/** Every painted colour → one colour. "none" and url(#…) paints are left alone. */
-function mono(svgText, color) {
-  return svgText
-    .replace(/\b(fill|stroke|stop-color)="(?!none|url)[^"]*"/g, `$1="${color}"`)
-    .replace(/\b(fill|stroke|stop-color):\s*(?!none|url)[^;"}]+/g, `$1:${color}`)
-    .replace(/<svg\b(?![^>]*\bfill=)/, `<svg fill="${color}"`)
 }
 /** The art centred on a rounded tile, as one SVG (for favicon.svg). */
 function tileSvg(art, bg, k, r) {

@@ -80,6 +80,13 @@ detail gets a **responsive ladder** from the full logo down to the favicon.
 
 ![Pinewood Supply: an emblem, a negative-space mountain, a pictorial wordmark and the responsive ladder](docs/pinewood.png)
 
+Any of these can be drawn in one of eight **styles**, each with its own rules
+and builders: monoline, pixel grid, overlap (a drawn third colour, never
+opacity), radial, isometric, folded, tile (with a seamless pattern in the kit)
+and letter stack.
+
+![Eight made-up brands, one per style: a monoline cup, a pixel fern, two overlapping tiles, an eight-petal rosette, an isometric step, a folded N, a ring of Truchet tiles and a stacked bakery name](docs/styles.png)
+
 ## What it does
 
 - **`logo`** designs a logo in SVG. It works from a brief, writes concepts from
@@ -117,6 +124,8 @@ Scripts (in `skills/logo/scripts/`, Node 18+):
   `opentype.js` (installed once into `~/.cache/brand-kit`, not the project), plus
   geometry helpers and `lockup()`.
 - `specimen.mjs`: the name in every face of the chosen typeface groups.
+- `styles.mjs`: builders for the eight drawing styles (monoline, pixel grid, overlap, radial, isometric, folded, tile, letter stack).
+- `recolour.mjs`: the one-colour versions of a logo (tests: `node --test skills/logo/scripts/recolour.test.mjs`).
 - `render.mjs`: PNGs of any SVG, or a numbered concept comparison sheet.
 - `palette.mjs`: the website palette (also runs alone: `node palette.mjs brand.json`).
 - `legal.mjs`: the brand folder's `LICENSE` and `TRADEMARKS.md` (tests: `node --test skills/logo/scripts/legal.test.mjs`).

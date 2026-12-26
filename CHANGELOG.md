@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.3.0 (2026-12-25)
+
+- Eight drawing styles any logo structure can take, each with its own rules
+  file (when it fits, how to build it, rules with numbers, how it fails, the
+  small-size step, checks) under `references/`, and an index,
+  `references/styles.md`, that `SKILL.md` points to: monoline, pixel grid,
+  overlap, radial, isometric, folded, tile and letter stack.
+- `scripts/styles.mjs` has their builders: `stroke` and `spline` (an even line
+  with round joins, which never spikes on a curve), `pixels` (whole cells from
+  rows of text, reporting lone cells), `overlap` and `mix` (the overlap's own
+  flat colour, by multiply or OKLab), `radial`, `iso` and `cubes` (hidden faces
+  cut), `layers` and `seams` (pieces painted back to front, and a one-colour
+  version with real gaps), `tiles`, `edgesMatch` and `patternFile`, and `stack`.
+  `geometry.mjs` adds `area` and `crossings`.
+- `examples/styles/draw.mjs` draws one made-up brand in each style, with the
+  rules' checks, as `docs/styles.png` and `docs/styles-one-colour.png`.
+- One-colour versions come from one function, `scripts/recolour.mjs` (with
+  tests), shared by the logo export and Android's themed icon. It now also
+  recolours single-quoted paints. The themed icon uses the mark's drawn
+  `black` file, or the new `icon.black`, so marks that read apart by colour
+  keep their gaps there too.
+- `brand.json` takes `pattern.file`: the export copies a tile style's repeat to
+  `svg/pattern.svg`, renders `png/pattern-2048.png`, lists it in the kit's
+  README, and removes it again when the field is dropped.
+
 ## 2.2.1 (2026-12-06)
 
 - `render.mjs --sheet` declares UTF-8, so a `·` in `--title` no longer shows as `Â·`.

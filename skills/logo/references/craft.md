@@ -15,6 +15,8 @@ The rules `logo` draws by. Read the section you need: before drawing, before loc
 | **Emblem / badge** | Crafts, food and drink, clubs, heritage | Detail that dies at small sizes: make a simplified inner mark for icons (`emblems.md`, `responsive.md`) |
 | **Dynamic** | A system that changes (per person, per season, per page) | Variety that loses the brand: MIT Media Lab's 40,000 generated marks were replaced because nothing stayed constant. Keep one fixed element |
 
+Any structure can also be drawn in one of the styles in `styles.md` (monoline, pixel grid, overlap, radial, isometric, folded, tile, letter stack), each with its own rules file.
+
 Construction is a separate choice from structure. Any figurative or round mark can be built on a **circle grid** (every curve an arc of one set of circles; see `circle-grid.md`), which is what makes a bird or a leaf look engineered rather than drawn.
 
 ## Construction

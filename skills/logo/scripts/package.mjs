@@ -89,6 +89,7 @@ export function readme({ cfg, out, files }) {
     '| The logo in a document, slide or email | `png/` at the width you need (transparent background) |',
     '| The logo for a printer, sign shop or merch | `pdf/` (vector), or `svg/` if they accept it |',
     '| Only one ink available (stamps, embroidery, engraving) | `svg/*-black.svg` or `svg/*-white.svg` |',
+    has('svg/pattern.svg') ? '| A background pattern (packaging, a site header, merch) | `svg/pattern.svg` (it repeats edge to edge), or `png/pattern-2048.png` |' : null,
     has('icons') ? '| Favicons and app icons for a website | `icons/`: copy the files to the site root and paste `icons/head.html` into the page `<head>` |' : null,
     has('icons/ios') ? '| An iPhone or iPad app icon | `icons/ios/AppIcon.appiconset/`: drag it into the Xcode project\'s Assets (it has the dark and tinted versions); `icons/ios/sizes/` has every size for older projects |' : null,
     has('icons/android') ? '| An Android app icon | `icons/android/res/`: copy it over `app/src/main/res/` (every density, the adaptive and themed layers); the Play Store listing takes `icons/android/play-store-512.png` |' : null,
