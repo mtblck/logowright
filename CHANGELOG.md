@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- `scripts/check.mjs` checks drawn logos against the rules that can be measured:
+  live text, strokes, gradients and embedded pictures, art past the edge, parts
+  and gaps that vanish at 32 or 16 px, shapes painted like holes, contrast, and
+  radii, widths and angles that are nearly but not quite equal. It sorts what it
+  finds into "fix" and "look", and `--sheet` draws each logo enlarged from 32
+  and 16 px, blurred, in silhouette, mirrored, upside down and among other app
+  icons, with a ring on each weak spot and the last round beside it. The
+  workflow runs it on every round.
+- The export reads all of `brand.json` before writing anything and lists every
+  mistake at once (a missing file, a colour that isn't hex, `drak` for `dark`).
+- An export that fails part-way leaves the last one whole, and files from
+  earlier exports no longer linger in the folder or the zip. Files the export
+  didn't make are left alone.
+- Typefaces are embedded in the guidelines and templates. If one can't be
+  fetched the export stops and says so, instead of showing another typeface
+  under its name. `type.display.file` and `type.text.file` take a font that
+  isn't on Google Fonts.
+- `"exports": []` makes only the core, where it used to make everything. `slug`
+  names the files of a brand whose name has no Latin letters. `out` can't be
+  the folder the source files are in.
+- `text()` refuses scripts whose letters join or reorder, which it would set
+  wrongly, and names the letters a font lacks.
+- Marks with a shape painted in the background colour get a warning that it
+  fills in when printed in one colour. `mono: false` no longer breaks the
+  guidelines.
+- The isometric example is centred; its right side was cut off.
+
 ## 2.3.0 (2026-12-25)
 
 - Eight drawing styles any logo structure can take, each with its own rules

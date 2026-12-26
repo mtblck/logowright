@@ -11,7 +11,8 @@
  *
  * brand.json "exports": "all" (the default) or a list of ids, such as
  * ["icons", "guidelines", "palette"]. "templates" stands for all four
- * templates. export.mjs --exports icons,palette overrides it for one run.
+ * templates; an empty list (or "none") makes the core alone. export.mjs
+ * --exports icons,palette overrides it for one run.
  */
 import { fileURLToPath } from 'node:url'
 
@@ -60,13 +61,13 @@ export function chosen(cfg = {}, asked) {
   const words = (Array.isArray(raw) ? raw : String(raw).split(/[\s,]+/)).map((w) => String(w).trim().toLowerCase()).filter(Boolean)
   const all = EXPORTS.map((e) => e.id)
   let want
-  if (!words.length || words.includes('all')) {
+  if (words.includes('all') || (!words.length && !Array.isArray(raw))) {
     want = new Set(all)
     if (asked == null && cfg.exports == null) {
       if (cfg.templates === false) EXPORTS.filter((e) => e.template).forEach((e) => want.delete(e.id))
       if (cfg.palette === false) want.delete('palette')
     }
-  } else if (words.length === 1 && ['none', 'core', 'logos'].includes(words[0])) {
+  } else if (!words.length || (words.length === 1 && ['none', 'core', 'logos'].includes(words[0]))) {
     want = new Set()
   } else {
     want = new Set()

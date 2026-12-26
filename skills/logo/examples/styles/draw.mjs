@@ -82,7 +82,7 @@ const check = (what, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 // 5  Isometric. Five whole cubes on the 30° grid; light top, mid right, dark left.
 {
-  const c = cubes([[0, -1, 0], [0, -1, 1], [0, -1, 2], [1, -1, 0], [2, -1, 0]], { unit: 44, origin: [118, 166] })
+  const c = cubes([[0, -1, 0], [0, -1, 1], [0, -1, 2], [1, -1, 0], [2, -1, 0]], { unit: 44, origin: [51.8, 172] })
   mark('5.svg', 'Blockyard', P(c.left, '#3d4a5c') + P(c.right, '#6f7f96') + P(c.top, '#c9d3e0'))
   mark('5-black.svg', 'Blockyard', P(seams([c.left, c.right, c.top], 7), '#000'))
 }

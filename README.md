@@ -127,11 +127,15 @@ Scripts (in `skills/logo/scripts/`, Node 18+):
 - `styles.mjs`: builders for the eight drawing styles (monoline, pixel grid, overlap, radial, isometric, folded, tile, letter stack).
 - `recolour.mjs`: the one-colour versions of a logo (tests: `node --test skills/logo/scripts/recolour.test.mjs`).
 - `render.mjs`: PNGs of any SVG, or a numbered concept comparison sheet.
+- `check.mjs`: checks drawn logos against the rules that can be measured, and draws
+  a sheet for the ones judged by eye: `node check.mjs mark.svg --sheet checks.png`.
 - `palette.mjs`: the website palette (also runs alone: `node palette.mjs brand.json`).
 - `legal.mjs`: the brand folder's `LICENSE` and `TRADEMARKS.md` (tests: `node --test skills/logo/scripts/legal.test.mjs`).
 - `portfolio.mjs`: the portfolio covers, icon and alt text (also runs alone: `node portfolio.mjs brand.json`).
 - `exports.mjs`: the menu of optional exports, and which ones `brand.json` asks for.
-- `export.mjs`: everything above from `brand.json`.
+- `export.mjs`: everything above from `brand.json`, which `config.mjs` checks first.
+
+Tests: `node --test skills/logo/scripts/*.test.mjs`.
 
 Rendering uses Playwright's Chromium if it's installed (as in Claude's cloud
 sessions) and never installs one. Fonts need network access to

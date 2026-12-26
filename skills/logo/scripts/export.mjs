@@ -30,8 +30,12 @@
  * Which of the optional parts are made (icons, guidelines, palette, social, email, card,
  * slides, posts, portfolio) comes from brand.json's "exports" (default "all"), or --exports for one run;
  * see exports.mjs. The logo files, check sheet, README, LICENSE, TRADEMARKS.md and zip are
- * always made. A part left out is removed from "out" if an earlier export made it, so the
- * zip only holds what was asked for.
+ * always made.
+ *
+ * brand.json is checked first (config.mjs) and every problem listed at once. The kit is then
+ * made in a temporary folder beside "out" and moved in when it is finished, so a run that
+ * fails leaves the last kit as it was. The zip holds what this run made and nothing else, and
+ * files an earlier run made that this one didn't (a renamed logo, a part left out) are removed.
  *
  * brand.json (paths relative to it; see references/brand-json.md):
  * {
@@ -43,11 +47,14 @@
  *   "clearSpace": 0.25
  * }
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs'
-import { join, resolve, dirname, relative } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, rmdirSync, existsSync } from 'node:fs'
+import { join, resolve, dirname, relative, sep } from 'node:path'
 import { browser, png, htmlShot, viewBox } from './render.mjs'
-import { guide, darkest } from './guide.mjs'
-import { social, pdfLogos, readme, zip } from './package.mjs'
+import { guide, darkest, rgb } from './guide.mjs'
+import { check as checkConfig, holds, slugOf } from './config.mjs'
+import { fontCss } from './fonts.mjs'
+import { pixels, filledIn } from './pixels.mjs'
+import { social, pdfLogos, readme, zip, readZip } from './package.mjs'
 import { templates } from './templates.mjs'
 import { writeLegal } from './legal.mjs'
 import { portfolio } from './portfolio.mjs'
@@ -64,17 +71,24 @@ if (!cfgPath) {
 }
 const onlyIcons = args.includes('--only') && args[args.indexOf('--only') + 1] === 'icons'
 const base = dirname(resolve(cfgPath))
-const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'))
-const slug = String(cfg.name || 'brand').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand'
-const askedAt = args.indexOf('--exports')
-let want
-try {
-  want = onlyIcons ? new Set(['icons']) : chosen(cfg, askedAt >= 0 ? args[askedAt + 1] ?? '' : undefined)
-} catch (e) {
-  console.error(`export.mjs: ${e.message}`)
+const stop = (lines) => {
+  console.error(lines.length === 1 ? `${cfgPath}: ${lines[0]}` : `${cfgPath} has ${lines.length} problems, and nothing was exported:\n${lines.map((l) => `  - ${l}`).join('\n')}`)
   process.exit(1)
 }
-const out = resolve(base, cfg.out || 'dist')
+let cfg
+try {
+  cfg = JSON.parse(readFileSync(cfgPath, 'utf8'))
+} catch (e) {
+  stop([e.code === 'ENOENT' ? 'there is no such file' : `can't be read as JSON (${e.message})`])
+}
+const askedAt = args.indexOf('--exports')
+const asked = onlyIcons ? 'icons' : askedAt >= 0 ? args[askedAt + 1] ?? '' : undefined
+const found = checkConfig(cfg, base, { asked })
+for (const w of found.warnings) console.warn(`warning: ${w}`)
+if (found.errors.length) stop(found.errors)
+const want = chosen(cfg, asked)
+const slug = slugOf(cfg)
+const dest = resolve(base, cfg.out || 'dist')
 const at = (p) => resolve(base, p)
 const read = (p) => readFileSync(at(p), 'utf8')
 const colors = cfg.colors || []
@@ -85,33 +99,32 @@ const dark = byRole('dark') || darkest(colors.map((c) => c.hex)) || '#111111'
 const logos = Object.entries(cfg.logos || {})
 const icon = cfg.icon || {}
 const iconFile = icon.file || cfg.logos?.mark?.file
-if (!iconFile && !logos.length) {
-  console.error('brand.json needs "logos" (with at least "mark") or "icon.file"')
-  process.exit(1)
-}
-for (const d of ['svg', 'png']) mkdirSync(join(out, d), { recursive: true })
-if (!onlyIcons) {
-  console.log(summary(want))
-  // Clear what an earlier export made for a part now left out, so the kit and zip match the choice.
-  // Only in a folder an earlier export made (it holds the kit's zip), never one that just shares a name.
-  const earlier = existsSync(join(out, `${slug}-brand-kit.zip`))
-  for (const e of earlier ? EXPORTS.filter((x) => !want.has(x.id)) : []) {
-    for (const p of e.paths) {
-      const gone = typeof p === 'string' ? [p].filter((f) => existsSync(join(out, f))) : readdirSync(out).filter((f) => p.test(f))
-      for (const f of gone) {
-        rmSync(join(out, f), { recursive: true, force: true })
-        console.log(`removed ${relative(process.cwd(), join(out, f)) || f} (not in exports)`)
-      }
-    }
+// The typefaces, for the parts that set text. Got now, so a font that can't be had stops the run before it starts.
+const setsText = ['guidelines', 'palette', 'email', 'card', 'slides', 'posts'].some((id) => want.has(id)) || (want.has('social') && cfg.tagline)
+let fonts = ''
+if (setsText && cfg.type) {
+  try {
+    const r = await fontCss(cfg.type, base)
+    for (const w of r.warnings) console.warn(`warning: ${w}`)
+    if (r.css) fonts = `<style>${r.css}</style>`
+  } catch (e) {
+    stop([e.message])
   }
-  // A pattern dropped from brand.json leaves no old copy behind.
-  if (earlier && !cfg.pattern?.file) for (const f of ['svg/pattern.svg', 'png/pattern-2048.png']) if (existsSync(join(out, f))) rmSync(join(out, f))
-  if (earlier && !want.has('email') && !want.has('card') && !want.has('slides') && !want.has('posts') && existsSync(join(out, 'templates')) && !readdirSync(join(out, 'templates')).length) rmSync(join(out, 'templates'), { recursive: true })
 }
 const b = await browser()
+if (!onlyIcons) console.log(summary(want))
+// Everything is written to `out`, a temporary folder beside `dest`, and moved there at the end.
+mkdirSync(dirname(dest), { recursive: true })
+const out = mkdtempSync(join(dirname(dest), '.logowright-'))
+process.on('exit', () => rmSync(out, { recursive: true, force: true }))
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1))
+for (const d of onlyIcons ? [] : ['svg', 'png']) mkdirSync(join(out, d), { recursive: true })
+const made = [] // what this run wrote, relative to out
 const wrote = (p) => {
-  const r = relative(process.cwd(), p)
-  console.log(!r || r.startsWith('..') ? p : r)
+  if (holds(out, p)) made.push(relative(out, p))
+  const shown = holds(out, p) ? join(dest, relative(out, p)) : p
+  const r = relative(process.cwd(), shown)
+  console.log(!r || r.startsWith('..') ? shown : r)
 }
 
 // ── Logos: SVG copies, one-colour versions, PNGs ────────────────────────────
@@ -142,6 +155,12 @@ if (!onlyIcons) {
       writeFileSync(c, read(l.construction))
       wrote(c)
       entry.construction = `svg/${key}-construction.svg`
+    }
+    // A shape painted in the background colour to look like a hole is solid ink in one colour.
+    if (l.mono !== false) {
+      const [color, black] = [await pixels(b, read(l.file)), await pixels(b, variants.at(-2)[1])]
+      const filled = filledIn(color, black, rgb(paper))
+      if (filled > 0.02) console.warn(`warning: logos.${key}: ${Math.round(filled * 100)} % of the logo is white or paper-coloured, and is solid ink in the one-colour versions. Cut those shapes out as real holes, or draw a one-colour file and set logos.${key}.black`)
     }
   }
 }
@@ -220,7 +239,7 @@ const hasIcons = want.has('icons')
 const shown = onlyIcons ? [] : logos
 const markKey = files.mark ? 'mark' : null
 const markLight = markKey ? files.mark.svg : null
-const markDark = markKey ? files.mark.dark || files.mark.white : null
+const markDark = markKey ? files.mark.dark || files.mark.white || files.mark.svg : null
 const img = (src, w, extra = '') => `<img src="${src}" style="width:${w}px;height:auto;display:block" ${extra}>`
 const sizes = [16, 24, 32, 48, 64, 128]
 const ramp = (src, bg, fg) =>
@@ -250,14 +269,14 @@ ${shown
     const f = files[k]
     const vb = viewBox(read(l.file))
     const w = Math.round(Math.min(480, (140 * vb.w) / vb.h))
-    return `<div class="row" style="margin-bottom:16px"><div class="panel" style="background:#fff;flex:1">${img(f.svg, w)}${img(f.svg, l.minWidth || 96)}</div><div class="panel" style="background:${dark};flex:1">${img(f.dark || f.white, w)}${img(f.dark || f.white, l.minWidth || 96)}</div></div>`
+    return `<div class="row" style="margin-bottom:16px"><div class="panel" style="background:#fff;flex:1">${img(f.svg, w)}${img(f.svg, l.minWidth || 96)}</div><div class="panel" style="background:${dark};flex:1">${img(f.dark || f.white || f.svg, w)}${img(f.dark || f.white || f.svg, l.minWidth || 96)}</div></div>`
   })
   .join('')}
-${markKey ? `<h2>One colour: black, white on ink, white on accent</h2><div class="row">
+${files.mark?.black ? `<h2>One colour: black, white on ink, white on accent</h2><div class="row">
 <div class="panel" style="background:#fff">${img(files.mark.black, 96)}</div>
 <div class="panel" style="background:${ink}">${img(files.mark.white, 96)}</div>
 ${byRole('accent') ? `<div class="panel" style="background:${byRole('accent')}">${img(files.mark.white, 96)}</div>` : ''}
-${files.horizontal ? `<div class="panel" style="background:#fff">${img(files.horizontal.black, 240)}</div>` : ''}</div>` : ''}
+${files.horizontal?.black ? `<div class="panel" style="background:#fff">${img(files.horizontal.black, 240)}</div>` : ''}</div>` : ''}
 ${hasIcons ? `<h2>Favicon in a browser tab (16 px), light and dark</h2><div class="row">
 <div style="background:#dee1e6;padding:8px 8px 0;border-radius:10px 10px 0 0"><div class="tab" style="background:#fff;color:#333"><img src="icons/favicon-32.png">${esc(cfg.name)}</div></div>
 <div style="background:#202124;padding:8px 8px 0;border-radius:10px 10px 0 0"><div class="tab" style="background:#35363a;color:#eee"><img src="icons/favicon-32.png">${esc(cfg.name)}</div></div>
@@ -278,10 +297,10 @@ for (const w of legal.warnings) console.warn(`warning: ${w}`)
 if (!onlyIcons) {
   // ── Social images and templates first: the guidelines show them ────────────
   const accent = byRole('accent')
-  if (want.has('social')) for (const f of await social({ b, cfg, out, files, iconSvg, tile, scale: cfg.social?.avatarScale ?? icon.maskableScale ?? Math.min(scale, 0.6), paper, ink, accent })) wrote(f)
+  if (want.has('social')) for (const f of await social({ b, cfg, out, files, iconSvg, tile, scale: cfg.social?.avatarScale ?? icon.maskableScale ?? Math.min(scale, 0.6), paper, ink, accent, fonts })) wrote(f)
   let previews = null
   if (['email', 'card', 'slides', 'posts'].some((id) => want.has(id))) {
-    const t = await templates({ b, cfg, out, files, iconSvg, tile, scale, colors, ink, paper, want })
+    const t = await templates({ b, cfg, out, files, iconSvg, tile, scale, colors, ink, paper, want, fonts })
     t.written.forEach(wrote)
     previews = t.previews
   }
@@ -302,25 +321,52 @@ if (!onlyIcons) {
     W('tokens.json', web.tokens(pal))
     const t = cfg.type || {}
     const fam = (x) => (x ? `'${x.family}', system-ui, sans-serif` : undefined)
-    const fams = [t.display, t.text].filter(Boolean)
-    const link = fams.length ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.map((x) => `family=${encodeURIComponent(x.family).replace(/%20/g, '+')}:wght@${[...new Set([400, 600, x.weight || 400, 700])].sort((m, n) => m - n).join(';')}`).join('&')}&display=swap">` : ''
-    W('palette.html', web.page(pal, { name: cfg.name, display: fam(t.display || t.text), body: fam(t.text || t.display), link }))
+    W('palette.html', web.page(pal, { name: cfg.name, display: fam(t.display || t.text), body: fam(t.text || t.display), link: fonts }))
     wrote(await htmlShot(b, join(out, 'web', 'palette.html'), join(out, 'web', 'palette.png'), { width: 1160 }))
     const msg = web.report(pal)
     if (msg) console.error(msg)
   }
   const markVb = cfg.logos?.mark ? viewBox(read(cfg.logos.mark.file)) : null
   const constructionVb = cfg.logos?.mark?.construction ? viewBox(read(cfg.logos.mark.construction)) : null
-  // Pages from an earlier, longer set of guidelines would otherwise stay behind.
-  if (existsSync(join(out, `${slug}-brand-kit.zip`))) for (const f of readdirSync(out).filter((n) => /^brand-guidelines-\d+\.png$/.test(n))) rmSync(join(out, f))
-  if (want.has('guidelines')) for (const f of await guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons: hasIcons, social: want.has('social') })) wrote(f)
+  if (want.has('guidelines')) for (const f of await guide({ b, cfg, files, out, colors, ink, paper, dark, accent, markVb, constructionVb, previews, pal, icons: hasIcons, social: want.has('social'), fonts })) wrote(f)
 
   // ── Print PDFs, README and the zip ──────────────────────────────────────────
   for (const f of await pdfLogos({ b, out })) wrote(f)
   wrote(readme({ cfg, out, files }))
-  wrote(zip({ out, name: `${slug}-brand-kit` }))
+  wrote(zip({ out, name: `${slug}-brand-kit`, files: made }))
 }
 await b.close()
+if (!onlyIcons) clearEarlier()
+for (const f of [...made, 'check.html']) {
+  mkdirSync(dirname(join(dest, f)), { recursive: true })
+  renameSync(join(out, f), join(dest, f))
+}
+
+/**
+ * Removes what an earlier export made and this one didn't. The earlier kit's zip is the list of
+ * what it made. Zips from before 2.4.0 took in everything in the folder, so of those only the
+ * parts now left out go, and anything else that would once have shipped is named instead.
+ */
+function clearEarlier() {
+  const now = new Set(made.map((f) => f.split(sep).join('/')))
+  const leftOut = EXPORTS.filter((e) => !want.has(e.id)).flatMap((e) => e.paths)
+  const isLeftOut = (f) => leftOut.some((p) => (typeof p === 'string' ? f === p || f.startsWith(`${p}/`) : p.test(f)))
+  const old = new Set()
+  for (const name of existsSync(dest) ? readdirSync(dest).filter((n) => n.endsWith('-brand-kit.zip')) : []) {
+    const kit = readZip(join(dest, name))
+    if (!kit) continue
+    const stale = [...kit.files, ...(kit.ours ? [name] : [])].filter((f) => !now.has(f) && holds(dest, join(dest, f)) && existsSync(join(dest, f)))
+    for (const f of stale) {
+      if (kit.ours || isLeftOut(f) || /^brand-guidelines-\d+\.png$/.test(f)) {
+        rmSync(join(dest, f), { force: true })
+        console.log(`removed ${f} (from an earlier export)`)
+        // Its folder too, once nothing is left in it.
+        for (let d = dirname(join(dest, f)); d !== dest && !readdirSync(d).length; d = dirname(d)) rmdirSync(d)
+      } else old.add(f)
+    }
+  }
+  if (old.size) console.warn(`warning: ${old.size} file${old.size > 1 ? 's' : ''} in ${relative(process.cwd(), dest) || dest} from an earlier export or of your own ${old.size > 1 ? 'are' : 'is'} not part of this kit or its zip; delete ${old.size > 1 ? 'them' : 'it'} if not needed: ${[...old].slice(0, 12).join(', ')}${old.size > 12 ? ', …' : ''}`)
+}
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 function esc(s) {

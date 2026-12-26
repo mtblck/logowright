@@ -15,7 +15,9 @@
  *              (circles over grey, circles over colour, the clean mark) for the
  *              concept round; constructionOverlay() writes the circles alone,
  *              aligned to the mark's viewBox, for the brand guidelines.
- *   Measures   area(d) and crossings(d, p1, p2) (where a line meets an edge).
+ *   Measures   area(d) and crossings(d, p1, p2) (where a line meets an edge);
+ *              edges(d) lists a path's straight edges and arcs, with their angles
+ *              and radii.
  *   Letters    solid(text(...).d) turns a glyph into one clean outline; do it
  *              before any boolean on a letter.
  *   Emblems    arcText() sets a line round a circle, along the top (reading
@@ -143,6 +145,35 @@ export function crossings(d, p1, p2) {
   const Pp = paper()
   const line = new Pp.Path.Line({ from: p1, to: p2, insert: false })
   return item(d).getIntersections(line).map((x) => round(Math.hypot(x.point.x - p1[0], x.point.y - p1[1]))).sort((a, b) => a - b)
+}
+
+/**
+ * A path's straight edges and circular arcs, for checks: { straights: [{ x1,
+ * y1, x2, y2, angle, len }], arcs: [{ r, cx, cy, len }] }. `angle` is 0 to 180
+ * degrees. `m` is an SVG matrix [a, b, c, d, e, f] to apply first.
+ */
+export function edges(d, m) {
+  const it = item(d)
+  if (m) it.transform(new (paper().Matrix)(...m))
+  const straights = [], arcs = []
+  for (const c of (it.children || [it]).flatMap((p) => p.curves)) {
+    if (c.length < 1e-6) continue
+    if (c.isStraight()) {
+      const { x: x1, y: y1 } = c.point1, { x: x2, y: y2 } = c.point2
+      straights.push({ x1, y1, x2, y2, len: c.length, angle: ((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 360) % 180 })
+      continue
+    }
+    const ks = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => c.getCurvatureAtTime(t))
+    if (!ks[2] || ks.some((x) => Math.abs(x / ks[2] - 1) > 0.02)) continue
+    // The circle through its ends and middle: a curve only comes near a circle between them.
+    const { x: ax, y: ay } = c.point1, m = c.getPointAtTime(0.5)
+    const bx = m.x - ax, by = m.y - ay, ex = c.point2.x - ax, ey = c.point2.y - ay
+    const p = bx * bx + by * by, q = ex * ex + ey * ey, D = 2 * (bx * ey - by * ex)
+    if (!D) continue
+    const x = (ey * p - by * q) / D, y = (bx * q - ex * p) / D
+    arcs.push({ r: Math.hypot(x, y), cx: ax + x, cy: ay + y, len: c.length })
+  }
+  return { straights, arcs }
 }
 
 // ── Circle grids ─────────────────────────────────────────────────────────────

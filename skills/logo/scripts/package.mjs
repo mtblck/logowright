@@ -17,18 +17,17 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const dataUri = (svgText) => 'data:image/svg+xml;base64,' + Buffer.from(svgText).toString('base64')
 
 /** Link preview and avatar. */
-export async function social({ b, cfg, out, files, iconSvg, tile, scale, paper, ink, accent }) {
+export async function social({ b, cfg, out, files, iconSvg, tile, scale, paper, ink, accent, fonts = '' }) {
   mkdirSync(join(out, 'social'), { recursive: true })
   const written = []
   const hero = files.horizontal || files.wordmark || files.stacked || files.mark
   const disp = cfg.type?.display
-  const gf = disp ? `https://fonts.googleapis.com/css2?family=${encodeURIComponent(disp.family).replace(/%20/g, '+')}:wght@${disp.weight || 700}&display=swap` : null
   const bg = cfg.social?.background || paper
   const heroSvg = hero ? readFileSync(join(out, hero.svg), 'utf8') : null
   // The same card at each size: 1200 × 630 for Open Graph, 1280 × 640 for a GitHub repo's social preview.
   for (const [file, w, h] of [['og-image.png', 1200, 630], ['github-preview.png', 1280, 640]]) {
     const k = h / 630
-    const html = `<!doctype html><html><head><meta charset="utf-8">${gf ? `<link rel="stylesheet" href="${gf}">` : ''}<style>
+    const html = `<!doctype html><html><head><meta charset="utf-8">${fonts}<style>
 body{margin:0;width:${w}px;height:${h}px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(34 * k)}px;position:relative;overflow:hidden}
 img{max-width:${Math.round(680 * k)}px;max-height:${Math.round((cfg.tagline ? 190 : 240) * k)}px}
 p{margin:0;font:${disp?.weight || 700} ${Math.round(34 * k)}px/1.25 ${disp ? `'${disp.family}',` : ''}system-ui,sans-serif;color:${ink};text-align:center;max-width:${Math.round(900 * k)}px;letter-spacing:-.01em}
@@ -133,19 +132,14 @@ export function readme({ cfg, out, files }) {
   return file
 }
 
-/** Store-only zip of the kit folder (no compression: PNGs and PDFs are already compressed). */
-export function zip({ out, name }) {
+/** The comment in a kit's zip that says it lists only what the export made (2.4.0 on). */
+const OURS = 'Made by Logowright: every file here was written by the export.'
+
+/** Store-only zip of `files`, paths relative to `out` (no compression: PNGs and PDFs are already compressed). */
+export function zip({ out, name, files }) {
   const root = resolve(out)
   const target = join(root, `${name}.zip`)
-  const entries = []
-  const walk = (dir) => {
-    for (const n of readdirSync(dir).sort()) {
-      const p = join(dir, n)
-      if (statSync(p).isDirectory()) walk(p)
-      else if (p !== target && !n.endsWith('.zip') && n !== 'check.html') entries.push(p)
-    }
-  }
-  walk(root)
+  const entries = [...new Set(files)].sort().map((f) => join(root, f))
   const parts = [], central = []
   let offset = 0
   const now = new Date()
@@ -171,8 +165,27 @@ export function zip({ out, name }) {
   const end = Buffer.alloc(22)
   end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10)
   end.writeUInt32LE(cdSize, 12); end.writeUInt32LE(offset, 16)
-  writeFileSync(target, Buffer.concat([...parts, ...central, end]))
+  const comment = Buffer.from(OURS)
+  end.writeUInt16LE(comment.length, 20)
+  writeFileSync(target, Buffer.concat([...parts, ...central, end, comment]))
   return target
+}
+
+/** What a kit's zip holds: { files, ours }, paths without the kit's own folder; null if it isn't a zip that can be read. */
+export function readZip(file) {
+  const z = readFileSync(file)
+  const end = z.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]))
+  if (end < 0 || end + 22 > z.length) return null
+  const files = []
+  let at = z.readUInt32LE(end + 16)
+  for (let n = z.readUInt16LE(end + 10); n > 0; n--) {
+    if (at + 46 > z.length || z.readUInt32LE(at) !== 0x02014b50) return null
+    const len = z.readUInt16LE(at + 28)
+    const name = z.toString('utf8', at + 46, at + 46 + len)
+    if (!name.endsWith('/')) files.push(name.slice(name.indexOf('/') + 1))
+    at += 46 + len + z.readUInt16LE(at + 30) + z.readUInt16LE(at + 32)
+  }
+  return { files, ours: z.toString('utf8', end + 22) === OURS }
 }
 
 let table
