@@ -13,6 +13,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { chosen } from './exports.mjs'
 import { viewBox } from './render.mjs'
+import { FAMILY, cleanSvg } from './util.mjs'
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
@@ -94,9 +95,12 @@ export function check(cfg, base, { asked } = {}) {
   const svgFile = (path, file) => {
     if (typeof file !== 'string' || !file) return err(`${path} must be the path of an SVG file`)
     const full = resolve(base, file)
+    if (!holds(base, full)) return err(`${path}: ${file} is outside the folder brand.json is in; keep the drawings in that folder or one inside it`)
     if (!existsSync(full) || !statSync(full).isFile()) return err(`${path}: there is no file ${file} next to brand.json`)
     const text = readFileSync(full, 'utf8')
     if (!/<svg\b/.test(text)) return err(`${path}: ${file} is not an SVG`)
+    const { removed } = cleanSvg(text)
+    if (removed.length) warnings.push(`${path}: ${file} holds ${removed.join(', ')}, which the export leaves out of every file it makes`)
     try {
       viewBox(text)
     } catch {
@@ -143,8 +147,10 @@ export function check(cfg, base, { asked } = {}) {
     const f = get(`type.${k}`)
     if (!isObject(f)) continue
     if (typeof f.family !== 'string' || !f.family.trim()) err(`type.${k} has no "family"`)
+    else if (!FAMILY.test(f.family.trim())) err(`type.${k}.family must be a typeface name of letters, digits, spaces and hyphens, as on fonts.google.com, not ${JSON.stringify(f.family)}`)
     number(`type.${k}.weight`, f.weight, 1, 1000)
-    if (f.file != null && !(typeof f.file === 'string' && /\.(ttf|otf|woff2?)$/i.test(f.file) && existsSync(resolve(base, f.file)))) err(`type.${k}.file must be a .ttf, .otf, .woff or .woff2 file next to brand.json; ${JSON.stringify(f.file)} isn't there`)
+    const fontFile = typeof f.file === 'string' && /\.(ttf|otf|woff2?)$/i.test(f.file) ? resolve(base, f.file) : null
+    if (f.file != null && !(fontFile && holds(base, fontFile) && existsSync(fontFile))) err(`type.${k}.file must be a .ttf, .otf, .woff or .woff2 file next to brand.json; ${JSON.stringify(f.file)} isn't there`)
   }
   try {
     chosen(cfg, asked)

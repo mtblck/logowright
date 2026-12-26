@@ -47,6 +47,7 @@ One file describes a brand; `scripts/export.mjs` turns it into every deliverable
 | `icon.file` | The art placed on icon tiles (usually the mark, or its dark version on a dark tile). Defaults to `logos.mark.file`. |
 | `icon.background` | Tile colour for apple-touch, PWA, maskable and 1024 app icons. Defaults to the paper colour. |
 | `icon.scale`, `icon.maskableScale` | Share of the tile the art fills: 0.62 and 0.5 by default. |
+| `icon.roundScale` | Share of the circle the art fills in Android's legacy round launcher icon (`ic_launcher_round.png`). Default the smaller of `icon.scale` and 0.58, so the art clears the circle. |
 | `icon.black` | A one-colour version of `icon.file` with real gaps, for Android's themed icon layer. Defaults to `logos.mark.black` when the icon is the mark; otherwise `icon.file` is recoloured. |
 | `icon.favicon` | A separate SVG for 16–48 px (simplified, or already on its own tile). Defaults to `icon.file`. |
 | `icon.faviconBackground`, `icon.faviconScale` | Put the favicon art on a rounded tile of this colour (scale default 0.78). Use this when the mark alone vanishes in a light or dark tab. |
@@ -66,4 +67,4 @@ One file describes a brand; `scripts/export.mjs` turns it into every deliverable
 | `portfolio` | The portfolio art (see `references/portfolio.md`): `cover` (a 2400 × 800 SVG scene drawn for the project), `mobile` (the same scene re-framed at 1000 × 800), `alt` (one sentence describing it), optional `icon` (a square, full-bleed SVG; default the app-icon art on its tile) and `background` (filled behind the art; default the icon tile). Written to `portfolio/` as `cover.webp`, `cover-mobile.webp` (each also as `.png` and `.svg`), `icon.png`, `alt.txt` and `preview.png`. Without `cover` only the icon is made. |
 | `out` | Output folder (default `dist`), inside the `brand/` folder. It can't be the folder `brand.json` is in, or one above it. The export is finished in a temporary folder first, so one that fails leaves the last one whole; files of your own in there are left alone. |
 
-`node export.mjs brand.json --only icons` writes just `icons/` and `check.png` (no logos, guidelines, social images, PDFs or zip), which is what the `icons` skill uses for an existing logo.
+`node export.mjs brand.json --only icons` writes just `icons/` (web favicons, PWA icons, `site.webmanifest`, `head.html`, and the iOS and Android sets), `check.png` with its `check.html`, and the brand's `LICENSE` and `TRADEMARKS.md`; no logos, guidelines, social images, PDFs or zip. It is what the `icons` skill uses for an existing logo. `--only` takes no other value.

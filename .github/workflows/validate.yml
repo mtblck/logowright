@@ -18,7 +18,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install -g @anthropic-ai/claude-code
+      # Pinned so a new Claude Code release can't change what passes; bump it on purpose.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
       - run: claude plugin validate .
       - name: Check scripts parse
-        run: for f in skills/*/scripts/*.mjs skills/*/examples/*/*.mjs; do node --check "$f"; done
+        run: find skills -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+      - name: Unit tests
+        # One file at a time: node --test on the folder doesn't find them. Tests that need
+        # Playwright's Chromium skip themselves where there isn't one.
+        run: for f in skills/*/scripts/*.test.mjs; do node --test "$f" || exit 1; done

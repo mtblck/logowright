@@ -18,7 +18,7 @@
  * The dark and tinted iOS variants put the art on a clear ground, which iOS fills itself.
  */
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, basename } from 'node:path'
 import { png, viewBox } from './render.mjs'
 import { oneColour } from './recolour.mjs'
 
@@ -48,6 +48,8 @@ export async function appIcons({ b, out, iconSvg, monoSvg, tile, scale = 0.62, m
   }
 
   // ── iOS ──
+  // `out` is the export's own icons/ folder; never clear anything else.
+  if (basename(out) !== 'icons') throw new Error(`appIcons writes into an icons/ folder, not ${out}`)
   const ios = join(out, 'ios')
   rmSync(ios, { recursive: true, force: true })
   const set = join(ios, 'AppIcon.appiconset')

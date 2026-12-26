@@ -12,9 +12,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { png, viewBox } from './render.mjs'
-
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-const dataUri = (svgText) => 'data:image/svg+xml;base64,' + Buffer.from(svgText).toString('base64')
+import { esc, dataUri, family, cleanSvg } from './util.mjs'
 
 /** Link preview and avatar. */
 export async function social({ b, cfg, out, files, iconSvg, tile, scale, paper, ink, accent, fonts = '' }) {
@@ -27,10 +25,10 @@ export async function social({ b, cfg, out, files, iconSvg, tile, scale, paper, 
   // The same card at each size: 1200 × 630 for Open Graph, 1280 × 640 for a GitHub repo's social preview.
   for (const [file, w, h] of [['og-image.png', 1200, 630], ['github-preview.png', 1280, 640]]) {
     const k = h / 630
-    const html = `<!doctype html><html><head><meta charset="utf-8">${fonts}<style>
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">${fonts}<style>
 body{margin:0;width:${w}px;height:${h}px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(34 * k)}px;position:relative;overflow:hidden}
 img{max-width:${Math.round(680 * k)}px;max-height:${Math.round((cfg.tagline ? 190 : 240) * k)}px}
-p{margin:0;font:${disp?.weight || 700} ${Math.round(34 * k)}px/1.25 ${disp ? `'${disp.family}',` : ''}system-ui,sans-serif;color:${ink};text-align:center;max-width:${Math.round(900 * k)}px;letter-spacing:-.01em}
+p{margin:0;font:${disp?.weight || 700} ${Math.round(34 * k)}px/1.25 ${family(disp?.family)};color:${ink};text-align:center;max-width:${Math.round(900 * k)}px;letter-spacing:-.01em}
 ${accent ? `body::after{content:'';position:absolute;left:0;right:0;bottom:0;height:${Math.round(14 * k)}px;background:${accent}}` : ''}
 </style></head><body>${heroSvg ? `<img src="${dataUri(heroSvg)}" alt="">` : ''}${cfg.tagline ? `<p>${esc(cfg.tagline)}</p>` : ''}</body></html>`
     const page = await b.newPage({ viewport: { width: w, height: h } })
@@ -50,14 +48,14 @@ export async function pdfLogos({ b, out }) {
   mkdirSync(join(out, 'pdf'), { recursive: true })
   const written = []
   for (const f of readdirSync(join(out, 'svg')).filter((n) => n.endsWith('.svg'))) {
-    const text = readFileSync(join(out, 'svg', f), 'utf8')
+    const text = cleanSvg(readFileSync(join(out, 'svg', f), 'utf8')).svg
     const vb = viewBox(text)
     const k = Math.max(1, 384 / vb.w)
     const w = Math.round(vb.w * k), h = Math.round(vb.h * k)
     const page = await b.newPage()
     await page.setContent(`<!doctype html><style>@page{size:${w}px ${h}px;margin:0}html,body{margin:0;background:transparent}svg{display:block;width:${w}px;height:${h}px}</style>${text}`)
     const file = join(out, 'pdf', f.replace(/\.svg$/, '.pdf'))
-    await page.pdf({ path: file, width: `${w}px`, height: `${h}px`, printBackground: true, pageRanges: '1' })
+    await page.pdf({ path: file, width: `${w}px`, height: `${h}px`, printBackground: true, pageRanges: '1', tagged: true })
     await page.close()
     written.push(file)
   }

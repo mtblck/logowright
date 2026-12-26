@@ -123,6 +123,13 @@ Scripts (in `skills/logo/scripts/`, Node 18+):
 - `brand.mjs`: drawing kit. Fetches Google Fonts and outlines text with
   `opentype.js` (installed once into `~/.cache/brand-kit`, not the project), plus
   geometry helpers and `lockup()`.
+- `geometry.mjs`: path booleans and circle-grid construction, on `paper.js`
+  (installed the same way).
+- `deps.mjs`: installs each pinned library once into its own folder of the cache,
+  with install scripts turned off. `util.mjs` and `color.mjs` hold the shared escaping,
+  font-name and contrast helpers.
+- `fonts.mjs`: the `@font-face` CSS the rendered pages use, from the fonts the
+  drawing kit fetched.
 - `specimen.mjs`: the name in every face of the chosen typeface groups.
 - `styles.mjs`: builders for the eight drawing styles (monoline, pixel grid, overlap, radial, isometric, folded, tile, letter stack).
 - `recolour.mjs`: the one-colour versions of a logo (tests: `node --test skills/logo/scripts/recolour.test.mjs`).
@@ -133,14 +140,23 @@ Scripts (in `skills/logo/scripts/`, Node 18+):
 - `legal.mjs`: the brand folder's `LICENSE` and `TRADEMARKS.md` (tests: `node --test skills/logo/scripts/legal.test.mjs`).
 - `portfolio.mjs`: the portfolio covers, icon and alt text (also runs alone: `node portfolio.mjs brand.json`).
 - `exports.mjs`: the menu of optional exports, and which ones `brand.json` asks for.
+- `templates.mjs` (with one module a template in `templates/`): email signature,
+  business card, slides and social posts. `guide.mjs` (pages in `guide/`): the brand
+  guidelines. `package.mjs`: social images, PDFs, the kit README and the zip.
+  `icons.mjs` and `appicons.mjs`: web and app icons. `checksheet.mjs`: `check.html`.
 - `export.mjs`: everything above from `brand.json`, which `config.mjs` checks first.
 
-Tests: `node --test skills/logo/scripts/*.test.mjs`.
+Tests: `for f in skills/logo/scripts/*.test.mjs; do node --test "$f"; done` (pass each file; `node --test` on the folder doesn't find them).
 
 Rendering uses Playwright's Chromium if it's installed (as in Claude's cloud
 sessions) and never installs one. Fonts need network access to
 `fonts.googleapis.com` and `fonts.gstatic.com`; the first run also needs the npm
-registry for `opentype.js` and `pptxgenjs`.
+registry for `opentype.js`, `paper.js`, `pptxgenjs` and `jszip`.
+
+Privacy: fetching a font sends Google the family name and your IP address, as any
+Google Fonts request does. Nothing about the brand itself (its name, colours or
+drawings) leaves your machine. The exported kit embeds or outlines the fonts, so
+the files you ship make no requests of their own.
 
 `skills/logo/examples/harbor/` is a complete worked logo (a harbour arch with a beacon,
 Space Grotesk wordmark), with portfolio covers of paper boats sailing into the arch:
