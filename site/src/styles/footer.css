@@ -1,0 +1,92 @@
+/* ── Footer ────────────────────────────────────────────────────────────── */
+.lw-footer {
+  border-top: 1px solid var(--lw-rule);
+  background: var(--lw-paper);
+  padding-block: 32px 40px;
+  color: var(--lw-ink-2);
+  font-size: 14px;
+}
+.lw-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.lw-footer-about {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.lw-footer-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lw-ink);
+  font: 600 17px var(--lw-display);
+}
+.lw .lw-footer-col h2 {
+  margin-bottom: 8px;
+  color: var(--lw-ink);
+  font: 500 12px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.lw-footer-col ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lw-footer-col a {
+  display: inline-block;
+  padding: 4px 0;
+  text-decoration: none;
+}
+.lw-footer-col a:hover,
+.lw-footer-base a:hover {
+  color: var(--lw-ink);
+  text-decoration: underline;
+}
+.lw-footer-col a[aria-current='page'] {
+  color: var(--lw-ink);
+}
+.lw .lw-footer-base {
+  margin-top: 28px;
+  padding-top: 16px;
+  max-width: none;
+  border-top: 1px dashed var(--lw-rule);
+  font: 400 13px/1.9 var(--lw-mono);
+}
+@media (max-width: 900px) {
+  .lw-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lw-footer-about {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .lw-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The tip button (Matt's tipjar package) on this palette. The menu's list sits
+   beside the button, so the colors go on the wrapper the two share. */
+.lw .tipjar-menu,
+.lw .lw-tipjar {
+  --tipjar-bg: #1b2438;
+  --tipjar-label: #f8f9fa;
+  --tipjar-ring: #c99a3e;
+  --tipjar-accent: #c99a3e;
+  --tipjar-font: var(--lw-body);
+}
+:root[data-theme='dark'] .lw .tipjar-menu,
+:root[data-theme='dark'] .lw .lw-tipjar {
+  --tipjar-bg: #e8eef7;
+  --tipjar-label: #10213f;
+}
+.lw .lw-rev-title {
+  font-size: 20px;
+  line-height: 1.25;
+}

@@ -15,3 +15,11 @@ Logowright (formerly brand-kit) is original work under the MIT license (see LICE
 - Fonts in the Harbor example and in exported kits are Google Fonts under the
   SIL Open Font License or Apache 2.0, outlined into the SVGs or embedded in
   the PDFs, which both licenses allow.
+
+## The website's fonts
+
+In `site/public/fonts/`, each with its full license beside it:
+
+- IBM Plex Mono (SIL Open Font License 1.1, © 2017 IBM Corp.)
+- IBM Plex Sans (SIL Open Font License 1.1, © 2019 IBM Corp.)
+- Outfit (SIL Open Font License 1.1, © 2021 The Outfit Project Authors)

@@ -1,0 +1,127 @@
+/* ── Header: a strip ruled like the top of a sheet ─────────────────────── */
+.lw-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--lw-paper);
+  border-bottom: 1px solid var(--lw-rule);
+}
+.lw-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+}
+.lw-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font: 600 20px var(--lw-display);
+  letter-spacing: -0.01em;
+}
+.lw-nav ul,
+.lw-menu-panel ul {
+  display: flex;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lw-nav a,
+.lw-menu-panel a {
+  display: block;
+  padding: 8px 12px;
+  text-decoration: none;
+  font: 500 13px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lw-ink-2);
+}
+.lw-nav a:hover,
+.lw-menu-panel a:hover {
+  color: var(--lw-ink);
+}
+.lw-nav a[aria-current='page'],
+.lw-menu-panel a[aria-current='page'] {
+  color: var(--lw-ink);
+  box-shadow: inset 0 -2px 0 var(--lw-gold);
+}
+.lw-install {
+  margin-left: auto;
+  font: 500 13px var(--lw-mono);
+  text-decoration: none;
+  padding: 8px 14px;
+  border: 1.5px solid var(--lw-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.lw-install:hover {
+  background: var(--lw-ink);
+  color: var(--lw-sheet);
+}
+.lw-theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--lw-ink-2);
+  cursor: pointer;
+  overflow: hidden;
+}
+.lw-theme > span {
+  display: grid;
+  place-items: center;
+}
+.lw-theme:hover {
+  color: var(--lw-ink);
+}
+.lw-menu {
+  display: none;
+  position: relative;
+}
+.lw-menu summary {
+  list-style: none;
+  cursor: pointer;
+  font: 500 13px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 12px;
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-menu summary::-webkit-details-marker {
+  display: none;
+}
+.lw-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: var(--lw-sheet);
+  border: 1.5px solid var(--lw-ink);
+  padding: 6px;
+  min-width: 220px;
+}
+.lw-menu-panel ul {
+  flex-direction: column;
+}
+.lw-menu-panel a {
+  padding: 12px;
+}
+.lw-menu-install {
+  border-top: 1px solid var(--lw-rule);
+  margin-top: 4px;
+}
+@media (max-width: 900px) {
+  .lw-nav,
+  .lw-install {
+    display: none;
+  }
+  .lw-theme {
+    margin-left: auto;
+  }
+  .lw-menu {
+    display: block;
+  }
+}

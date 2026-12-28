@@ -1,0 +1,84 @@
+/* ── The sheet ─────────────────────────────────────────────────────────── */
+.lw-sheet {
+  position: relative;
+  margin-block: 32px 48px;
+  background: var(--lw-sheet);
+  border: 1.5px solid var(--lw-ink);
+  outline: 1px solid var(--lw-rule);
+  outline-offset: 6px;
+  padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 56px) 132px;
+}
+.lw-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lw-marks i {
+  position: absolute;
+  font: 500 10px var(--lw-mono);
+  font-style: normal;
+  color: var(--lw-ink-2);
+  letter-spacing: 0.1em;
+}
+.lw-m-a {
+  top: 8px;
+  left: 12px;
+}
+.lw-m-b {
+  top: 8px;
+  left: 50%;
+}
+.lw-m-c {
+  top: 8px;
+  right: 12px;
+}
+.lw-m-2 {
+  top: 50%;
+  left: 6px;
+}
+.lw-titleblock {
+  position: absolute;
+  right: -1.5px;
+  bottom: -1.5px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  max-width: calc(100% + 3px);
+  border: 1.5px solid var(--lw-ink);
+  background: var(--lw-sheet);
+  font: 500 11px/1.3 var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.lw-titleblock > div {
+  padding: 6px 12px;
+  border-left: 1px solid var(--lw-rule);
+}
+.lw-titleblock > div:nth-child(2) {
+  border-left: 0;
+}
+.lw-titleblock dt {
+  color: var(--lw-ink-2);
+  font-size: 9px;
+}
+.lw-titleblock dd {
+  margin: 0;
+}
+.lw-titleblock .lw-tb-title {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-bottom: 1px solid var(--lw-rule);
+  font: 600 14px var(--lw-display);
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (max-width: 900px) {
+  .lw-marks {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .lw-titleblock > div {
+    padding: 6px 8px;
+  }
+}

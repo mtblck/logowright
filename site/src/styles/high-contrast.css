@@ -1,0 +1,8 @@
+/* High contrast themes drop background colors, so the chosen one takes the system's selection colors. */
+@media (forced-colors: active) {
+  .lw-tabs button[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -1,0 +1,64 @@
+/* ── Usage guide ───────────────────────────────────────────────────────── */
+.lw-guide {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+}
+.lw-toc {
+  position: sticky;
+  top: 90px;
+  align-self: start;
+  padding-left: 14px;
+  border-left: 1.5px solid var(--lw-ink);
+}
+.lw-toc ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lw-toc a {
+  display: block;
+  padding: 4px 0;
+  color: var(--lw-ink-2);
+  font: 500 13px var(--lw-mono);
+  text-decoration: none;
+}
+.lw-toc a:hover {
+  color: var(--lw-ink);
+}
+.lw-doc {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+.lw-doc section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  scroll-margin-top: 80px;
+}
+.lw .lw-doc section h2 {
+  font-size: 26px;
+}
+.lw-doc section h2 span {
+  margin-right: 10px;
+  color: var(--lw-gold);
+  font: 500 13px var(--lw-mono);
+  vertical-align: 4px;
+}
+@media (max-width: 900px) {
+  .lw-guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .lw-toc {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.lw-guide) {
+    scroll-behavior: smooth;
+  }
+}

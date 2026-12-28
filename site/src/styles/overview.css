@@ -1,0 +1,112 @@
+/* ── Overview ──────────────────────────────────────────────────────────── */
+.lw-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 40px;
+  align-items: center;
+}
+.lw-hero-text {
+  gap: 22px;
+}
+.lw-draw {
+  aspect-ratio: 1;
+  max-width: 100%;
+  color: var(--lw-ink);
+}
+.lw-draw svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lw-dim {
+  font: 500 11px var(--lw-mono);
+}
+.lw-dim-small {
+  font-size: 10px;
+}
+@media (max-width: 900px) {
+  .lw-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lw-draw {
+    max-width: 380px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lw-con {
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: lw-draw 1.8s 0.2s ease forwards;
+  }
+  circle.lw-con[stroke-dasharray] {
+    stroke-dasharray: 4 4;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  @keyframes lw-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+.lw-revs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-revs figure {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-left: 1px solid var(--lw-rule);
+  min-width: 0;
+}
+.lw-revs figure:first-child {
+  border-left: 0;
+}
+.lw-revs figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--lw-rule);
+  font: 500 11px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.lw-revs img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+}
+.lw-revs .lw-revs-final img {
+  object-fit: contain;
+  background: #1b2438;
+  padding: 16px;
+}
+@media (max-width: 760px) {
+  .lw-revs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lw-revs figure:nth-child(3) {
+    border-left: 0;
+  }
+  .lw-revs figure:nth-child(n + 3) {
+    border-top: 1px solid var(--lw-rule);
+  }
+}
+.lw-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 28px 36px;
+}
+.lw-cols > div {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}

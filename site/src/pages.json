@@ -1,0 +1,7 @@
+[
+  { "key": "home", "path": "/skills/logowright/", "label": "Overview" },
+  { "key": "examples", "path": "/skills/logowright/examples/", "label": "Examples" },
+  { "key": "kit", "path": "/skills/logowright/kit/", "label": "The kit" },
+  { "key": "how", "path": "/skills/logowright/how-it-works/", "label": "How it works" },
+  { "key": "guide", "path": "/skills/logowright/guide/", "label": "Usage guide" }
+]

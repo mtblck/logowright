@@ -1,0 +1,95 @@
+/*
+ * Logowright's pages: every page is a drafting sheet in a ruled frame with a
+ * title block (sheet n of 5) in its corner. Light is pencil on drafting film,
+ * dark is a blueprint. The theme is <html data-theme>, set by /theme.js.
+ */
+.lw {
+  --lw-paper: #eef1f3;
+  --lw-sheet: #f8f9fa;
+  --lw-grid: #dde3e9;
+  --lw-ink: #1b2438;
+  --lw-ink-2: #4a5468;
+  --lw-rule: #b9c2cd;
+  --lw-gold: #8a6416;
+  --lw-star: #c99a3e;
+  --lw-red: #b03f2a;
+  --lw-code: #e5e9ee;
+  --lw-display: 'Outfit Variable', 'Avenir Next', system-ui, sans-serif;
+  --lw-body: 'IBM Plex Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --lw-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: light;
+  min-height: 100vh;
+  background-color: var(--lw-paper);
+  background-image:
+    linear-gradient(var(--lw-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lw-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--lw-ink);
+  font: 400 16px/1.6 var(--lw-body);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] .lw {
+  --lw-paper: #10213f;
+  --lw-sheet: #142a4e;
+  --lw-grid: #1d3761;
+  --lw-ink: #e8eef7;
+  --lw-ink-2: #a9b8cf;
+  --lw-rule: #3b5785;
+  --lw-gold: #e2b65a;
+  --lw-star: #e2b65a;
+  --lw-red: #f39a84;
+  --lw-code: #0e1d38;
+  color-scheme: dark;
+}
+:root:has(.lw) {
+  background: #eef1f3;
+}
+:root[data-theme='dark']:has(.lw) {
+  background: #10213f;
+}
+body:has(.lw) {
+  margin: 0;
+}
+
+.lw *,
+.lw *::before,
+.lw *::after {
+  box-sizing: border-box;
+}
+.lw a {
+  color: inherit;
+}
+.lw :focus-visible {
+  outline: 2px solid var(--lw-gold);
+  outline-offset: 3px;
+}
+.lw img {
+  max-width: 100%;
+}
+.lw-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.lw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lw-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 14px;
+  background: var(--lw-ink);
+  color: var(--lw-sheet) !important;
+  font: 500 13px var(--lw-mono);
+}
+.lw-skip:focus {
+  top: 12px;
+}
