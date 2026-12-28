@@ -1,0 +1,79 @@
+/* ── How it works ──────────────────────────────────────────────────────── */
+.lw-steps {
+  display: grid;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1.5px solid var(--lw-ink);
+  counter-reset: lw-step;
+}
+.lw-steps li {
+  display: grid;
+  grid-template-columns: 64px 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: baseline;
+  padding: 20px;
+  border-top: 1px solid var(--lw-rule);
+  counter-increment: lw-step;
+}
+.lw-steps li:first-child {
+  border-top: 0;
+}
+.lw-steps li::before {
+  content: '0' counter(lw-step);
+  color: var(--lw-gold);
+  font: 500 13px var(--lw-mono);
+}
+.lw .lw-steps h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+@media (max-width: 760px) {
+  .lw-steps li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .lw-steps li p {
+    grid-column: 2;
+  }
+}
+.lw-dial {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-dial li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px;
+  border-left: 1px solid var(--lw-rule);
+}
+.lw-dial li:first-child {
+  border-left: 0;
+}
+.lw-dial b {
+  color: var(--lw-gold);
+  font: 600 28px var(--lw-display);
+}
+@media (max-width: 760px) {
+  .lw-dial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lw-dial li {
+    border-left: 0;
+    border-top: 1px solid var(--lw-rule);
+  }
+  .lw-dial li:nth-child(even) {
+    border-left: 1px solid var(--lw-rule);
+  }
+  .lw-dial li:nth-child(-n + 2) {
+    border-top: 0;
+  }
+}
+#notes {
+  scroll-margin-top: 80px;
+}

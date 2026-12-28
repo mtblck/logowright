@@ -1,0 +1,102 @@
+/* ── The kit ───────────────────────────────────────────────────────────── */
+.lw-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-part {
+  display: grid;
+  grid-template-rows: 200px auto;
+  min-width: 0;
+  border-right: 1px solid var(--lw-rule);
+  border-bottom: 1px solid var(--lw-rule);
+}
+.lw-part:nth-child(3n) {
+  border-right: 0;
+}
+.lw-pic {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 14px;
+  background: var(--lw-code);
+}
+.lw-pic img {
+  width: auto;
+  height: auto;
+  max-height: 172px;
+  object-fit: contain;
+}
+.lw-part-text {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--lw-rule);
+}
+.lw .lw-part-text h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.lw-part-text code {
+  color: var(--lw-gold);
+  font: 400 12px var(--lw-mono);
+}
+@media (max-width: 900px) {
+  .lw-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lw-part:nth-child(3n) {
+    border-right: 1px solid var(--lw-rule);
+  }
+  .lw-part:nth-child(2n) {
+    border-right: 0;
+  }
+}
+@media (max-width: 560px) {
+  .lw-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lw-part,
+  .lw-part:nth-child(3n) {
+    border-right: 0;
+  }
+}
+.lw-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-files a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  align-items: center;
+  height: 100%;
+  padding: 10px 14px;
+  border-right: 1px solid var(--lw-rule);
+  border-bottom: 1px solid var(--lw-rule);
+  margin: 0 -1px -1px 0;
+  text-decoration: none;
+  font-weight: 500;
+}
+.lw-files a:hover {
+  background: var(--lw-code);
+}
+.lw-files-kind {
+  color: var(--lw-ink-2);
+  font: 500 11px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.lw-files li {
+  overflow: hidden;
+}

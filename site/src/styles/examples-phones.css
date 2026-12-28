@@ -1,0 +1,90 @@
+/* ── Examples on phones: a dropdown in place of the tabs ───────────────── */
+.lw-picker {
+  display: none;
+  position: relative;
+  margin-top: 28px;
+  max-width: 100%;
+}
+.lw-picker-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--lw-ink-2);
+  font: 500 11px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.lw-picker-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--lw-ink);
+  background: var(--lw-ink);
+  color: var(--lw-sheet);
+  font: 500 14px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.lw-picker-button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.lw-picker-list {
+  position: absolute;
+  z-index: 6;
+  /* A little wider than the button and the panel under it, so its edges
+     stand clear of the panel's in both themes. */
+  left: -10px;
+  right: -10px;
+  top: calc(100% + 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--lw-sheet);
+  border: 1.5px solid var(--lw-ink);
+  box-shadow:
+    0 0 0 4px var(--lw-sheet),
+    0 18px 40px rgb(0 0 0 / 0.38);
+}
+.lw-picker-list:focus-visible {
+  outline: none;
+}
+.lw-picker-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-top: 1px solid var(--lw-rule);
+  font: 500 14px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.lw-picker-list li:first-child {
+  border-top: 0;
+}
+.lw-picker-list li[data-focus] {
+  background: var(--lw-code);
+  box-shadow: inset 3px 0 0 var(--lw-gold);
+}
+.lw-picker-list li[aria-selected='true'] > span:first-child::before {
+  content: '✓ ';
+  color: var(--lw-gold);
+}
+.lw-picker-rounds {
+  color: var(--lw-ink-2);
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  .lw-tabs {
+    display: none;
+  }
+  .lw-picker {
+    display: block;
+  }
+}

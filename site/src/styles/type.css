@@ -1,0 +1,146 @@
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.lw h1,
+.lw h2,
+.lw h3 {
+  font-family: var(--lw-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+.lw h2 {
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.1;
+}
+.lw h3 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.lw .lw-h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.04;
+}
+.lw .lw-h1-big {
+  font-size: clamp(40px, 6.4vw, 76px);
+  line-height: 1.02;
+}
+.lw p {
+  margin: 0;
+  max-width: 62ch;
+}
+.lw-kicker {
+  font: 500 12px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--lw-gold);
+}
+.lw .lw-kicker {
+  margin-bottom: -4px;
+}
+.lw-lead {
+  font-size: 19px;
+  color: var(--lw-ink-2);
+}
+.lw-small {
+  font-size: 15px;
+  color: var(--lw-ink-2);
+}
+.lw-section {
+  margin-top: 72px;
+  padding-top: 40px;
+  border-top: 1px dashed var(--lw-rule);
+}
+.lw-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.lw-stack > * {
+  min-width: 0;
+}
+.lw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lw-num {
+  font: 500 12px var(--lw-mono);
+  color: var(--lw-gold);
+}
+.lw-fit {
+  width: fit-content;
+}
+
+/* ── Buttons and commands ──────────────────────────────────────────────── */
+.lw-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font: 500 12px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border: 1.5px solid var(--lw-ink);
+  background: var(--lw-ink);
+  color: var(--lw-sheet) !important;
+}
+.lw-btn:hover {
+  background: transparent;
+  color: var(--lw-ink) !important;
+}
+.lw-ghost {
+  background: transparent;
+  color: var(--lw-ink) !important;
+}
+.lw-ghost:hover {
+  background: var(--lw-ink);
+  color: var(--lw-sheet) !important;
+}
+.lw-cmd {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1.5px solid var(--lw-ink);
+}
+.lw-cmd pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  font: 400 13.5px/1.6 var(--lw-mono);
+  background: var(--lw-code);
+  overflow-x: auto;
+  white-space: pre;
+}
+.lw-cmd pre code {
+  font: inherit;
+}
+.lw-cmd button {
+  flex: none;
+  min-height: 44px;
+  min-width: 78px;
+  padding: 0 16px;
+  border: 0;
+  border-left: 1.5px solid var(--lw-ink);
+  background: var(--lw-ink);
+  color: var(--lw-sheet);
+  font: 500 12px var(--lw-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.lw-cmd-block {
+  align-items: flex-start;
+}
+.lw-cmd-block button {
+  align-self: stretch;
+}
+.lw-pre {
+  margin: 0;
+  background: var(--lw-code);
+  border: 1.5px solid var(--lw-ink);
+  padding: 16px 18px;
+  overflow-x: auto;
+  font: 400 13px/1.6 var(--lw-mono);
+}
