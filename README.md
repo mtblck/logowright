@@ -200,5 +200,6 @@ MIT. See [LICENSE](LICENSE). The example logos in `skills/logo/examples/` are
 made-up brands drawn to show the skill, and are MIT like the rest.
 
 The code is MIT. The Logowright name and logos, everything in `brand/`
-and the copies of the mark in `site/` are not; see [`brand/LICENSE`](brand/LICENSE) and
+and the copies of the mark in `site/` are not, nor are the Blobscape and
+Tinkerkit names and logos its website shows; see [`brand/LICENSE`](brand/LICENSE) and
 [`brand/TRADEMARKS.md`](brand/TRADEMARKS.md).

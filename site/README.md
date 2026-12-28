@@ -1,6 +1,6 @@
 # Logowright's site
 
-The five pages at [mattblack.space/skills/logowright/](https://mattblack.space/skills/logowright/). The version it shows comes from `../.claude-plugin/plugin.json`; the words about the skill are in `src/data.js`, so change them there when the skill changes. The brands in the worked examples are made up.
+The five pages at [mattblack.space/skills/logowright/](https://mattblack.space/skills/logowright/). The version it shows comes from `../.claude-plugin/plugin.json`; the words about the skill are in `src/data.js`, so change them there when the skill changes. The rounds it shows are real, from branding Logowright, Blobscape and Tinkerkit; Harbor is made up.
 
 What it shares with the other skill sites (build, theme, menus, browser checks) is [site-kit](https://github.com/mtblck/site-kit), pinned to a commit in `package.json`.
 

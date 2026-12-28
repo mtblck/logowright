@@ -37,7 +37,7 @@ function BrandPanel({ brand }) {
         </ol>
       ) : (
         <p className="lw-small">
-          Harbor is the worked example that ships with the plugin, so its rounds live in the repo. Shown: what it issued.
+          Harbor is the worked example that ships with the plugin. Shown: what it issued.
         </p>
       )}
       <figure className="lw-issued">

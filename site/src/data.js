@@ -42,7 +42,7 @@ export const REPO_SETTINGS = `{
 }`
 
 const pic = (name, w, h) => ({ src: `${IMG}/${name}.webp`, w, h })
-/** A tall picture, with a small copy for the kit's 172 px tiles (scripts/build-covers.mjs makes it). */
+/** A tall picture, with a small copy for the kit's 172 px tiles (the same picture at three times the tile's height). */
 const tallPic = (name, w, h) => ({ ...pic(name, w, h), thumb: `${IMG}/${name}-thumb.webp` })
 const harborPic = (name, w, h) => ({ src: `${HARBOR}/img/${name}.webp`, w, h })
 
@@ -172,7 +172,7 @@ export const KIT = [
   { key: 'email', title: 'Email signature', files: 'templates/email/', text: 'HTML that survives Gmail and Outlook, plus a plain text version.', alt: 'Harbor’s email signature in a light and a dark mail window: avatar mark, name, role, email, phone and site.', ...pic('hb-email', 1200, 352) },
   { key: 'card', title: 'Business card', files: 'templates/business-card/', text: 'US 3.5 × 2 in, front and back, bleed included: send it to the printer as is.', alt: 'Harbor’s business card: the lockup on navy for the front, name and contact details on sand for the back.', ...pic('hb-card', 1200, 420) },
   { key: 'slides', title: 'Slides', files: 'templates/slides/', text: 'An editable .pptx with six slide masters that opens in PowerPoint, Keynote and Google Slides.', alt: 'Harbor’s title slide: Everything you saved, safe in one place, on deep navy.', ...pic('hb-slide', 1200, 675) },
-  { key: 'social', title: 'Social posts', files: 'templates/social/', text: 'Square and portrait posts, a story, an X header and a Ko-fi cover, each with a blank twin.', alt: 'A square Harbor post: Everything you saved, safe in one place, on deep navy with an orange rule.', ...pic('hb-post', 1080, 1080) },
+  { key: 'social', title: 'Social posts', files: 'templates/social/', text: 'Square and portrait posts, a story and an X header, each with a blank twin.', alt: 'A square Harbor post: Everything you saved, safe in one place, on deep navy with an orange rule.', ...pic('hb-post', 1080, 1080) },
   { key: 'check', title: 'Check sheet', files: 'check.png', text: 'The mark at 16 and 32 px, in light and dark tabs, in one color and under Android’s mask.', alt: 'Harbor’s check sheet: the mark at 16 and 32 px in light and dark browser tabs, in one color and under icon masks.', ...tallPic('hb-check', 1200, 1639) },
 ]
 
@@ -213,17 +213,17 @@ export const STEPS = [
 ]
 
 export const DIAL = [
-  ['1', 'Plain', 'Geometric and quiet'],
-  ['2', 'Crafted', 'One clever turn'],
-  ['3', 'Playful', 'A character or a pun'],
+  ['1', 'Quiet', 'Geometric and plain'],
+  ['2', 'Considered', 'One clever turn'],
+  ['3', 'Characterful', 'A character or a pun'],
   ['4', 'Odd', 'The object enters the word'],
-  ['5', 'Strange', 'An X that is a Y'],
+  ['5', 'Weird', 'An X that is a Y'],
 ]
 
 export const NOTES = [
   { title: 'SVG by hand, not image models', text: 'A generated picture traced into vectors gives hundreds of wobbly nodes that fall apart at favicon size. A logo is a few shapes with numbers someone chose, so Claude writes those numbers directly.' },
   { title: 'Small first', text: 'The mark has to survive 16 px, one color and a dark tab before it’s allowed to be pretty at 512.' },
-  { title: 'Type chosen by eye', text: 'Around 75 free Google Fonts in eleven voices. A face’s reputation says little about how it sets one particular word.' },
+  { title: 'Type chosen by eye', text: 'About 130 free Google Fonts in nineteen voices. A face’s reputation says little about how it sets one particular word.' },
   { title: 'Templates with their rules', text: 'Bleed for print, what email clients strip, safe zones for stories, minimum type sizes for slides. The rules ship with the skill.' },
 ]
 

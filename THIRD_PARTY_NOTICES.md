@@ -16,6 +16,12 @@ Logowright (formerly brand-kit) is original work under the MIT license (see LICE
   SIL Open Font License or Apache 2.0, outlined into the SVGs or embedded in
   the PDFs, which both licenses allow.
 
+## Logos the website shows
+
+The Blobscape and Tinkerkit names, logos and guideline pages in `site/public/img/`
+(`bs-*` and `tk-*`) belong to those projects. They're here as examples of what
+Logowright drew, and the MIT license doesn't cover them.
+
 ## The website's fonts
 
 In `site/public/fonts/`, each with its full license beside it:
